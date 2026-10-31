@@ -1,0 +1,230 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "extends": ["./tools/lint/oxlint.base.json"],
+  "ignorePatterns": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/.next/**",
+    "**/.expo/**",
+    "**/.turbo/**",
+    "**/coverage/**",
+    "**/gen/**",
+    "**/generated/**",
+    "**/*.d.ts",
+    "apps/*/src/components/ui/**",
+    "apps/web/src/components/reui/**",
+    "apps/mobile/android/**",
+    "apps/mobile/ios/**",
+    ".superpowers/**"
+  ],
+  "rules": {
+    "repo/preferred-library": ["error", { "allow": { "axios": ["packages/client/"] } }]
+  },
+  "overrides": [
+    {
+      "files": ["packages/client/src/**"],
+      "rules": {
+        "repo/hook-file": ["error", { "allowFiles": ["\\.(queries|forms)\\.ts$", "-store\\.ts$"] }]
+      }
+    },
+    {
+      "files": ["apps/web/src/**", "apps/mobile/src/**"],
+      "rules": {
+        "no-restricted-globals": [
+          "error",
+          {
+            "name": "fetch",
+            "message": "HTTP goes through @repo/client (request(route, input) + useXQuery/useXMutation)."
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/mobile/src/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@hugeicons/core-free-icons",
+                "message": "Metro does not tree-shake: import each icon, e.g. `import Delete02Icon from '@hugeicons/core-free-icons/Delete02Icon'`."
+              },
+              {
+                "name": "react-native",
+                "importNames": [
+                  "Text",
+                  "TextInput",
+                  "Button",
+                  "Switch",
+                  "TouchableOpacity",
+                  "TouchableHighlight",
+                  "TouchableWithoutFeedback",
+                  "Modal",
+                  "Image"
+                ],
+                "message": "Use the React Native Reusables component from @/components/ui (Text, Input, Button, Switch, Dialog…)."
+              },
+              {
+                "name": "react-native",
+                "importNames": ["StyleSheet"],
+                "message": "Style with Uniwind className; no StyleSheet.create."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/api/**"],
+      "env": { "node": true },
+      "rules": {
+        // Decorator metadata needs value imports.
+        "typescript/consistent-type-imports": "off",
+        // NestJS types its option bags as classes (ClsModuleOptions, NestApplicationContextOptions); literals are the documented usage.
+        "typescript/no-unsafe-class-instance-assignment": "off"
+      }
+    },
+    {
+      "files": ["apps/api/src/modules/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@nestjs/common",
+                "importNames": [
+                  "Get",
+                  "Post",
+                  "Put",
+                  "Patch",
+                  "Delete",
+                  "Options",
+                  "Head",
+                  "All",
+                  "Body",
+                  "Query"
+                ],
+                "message": "Routes come from the contract: @Endpoint(route), @ReqBody(), @ReqQuery() (common/contract)."
+              },
+              {
+                "name": "@nestjs/common",
+                "importNames": [
+                  "HttpException",
+                  "BadRequestException",
+                  "UnauthorizedException",
+                  "ForbiddenException",
+                  "NotFoundException",
+                  "ConflictException",
+                  "UnprocessableEntityException",
+                  "InternalServerErrorException",
+                  "ValidationPipe"
+                ],
+                "message": "Throw new AppException(ErrorCode.X); validation is done by the contract schema."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/api/src/**/*.controller.ts"],
+      "rules": { "repo/endpoint-return-type": "error" }
+    },
+    {
+      // Repeats the modules block's paths: a later override replaces the rule's options, it does not merge them.
+      "files": ["apps/api/src/modules/**/*.controller.ts"],
+      "excludeFiles": ["apps/api/src/modules/health/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@nestjs/common",
+                "importNames": [
+                  "Get",
+                  "Post",
+                  "Put",
+                  "Patch",
+                  "Delete",
+                  "Options",
+                  "Head",
+                  "All",
+                  "Body",
+                  "Query"
+                ],
+                "message": "Routes come from the contract: @Endpoint(route), @ReqBody(), @ReqQuery() (common/contract)."
+              },
+              {
+                "name": "@nestjs/common",
+                "importNames": [
+                  "HttpException",
+                  "BadRequestException",
+                  "UnauthorizedException",
+                  "ForbiddenException",
+                  "NotFoundException",
+                  "ConflictException",
+                  "UnprocessableEntityException",
+                  "InternalServerErrorException",
+                  "ValidationPipe"
+                ],
+                "message": "Throw new AppException(ErrorCode.X); validation is done by the contract schema."
+              },
+              {
+                "name": "@nestjs-cls/transactional",
+                "message": "A controller maps HTTP to a service call. Queries, transactions, cache and queues belong in the service."
+              },
+              {
+                "name": "ioredis",
+                "message": "A controller maps HTTP to a service call. Queries, transactions, cache and queues belong in the service."
+              },
+              {
+                "name": "bullmq",
+                "message": "A controller maps HTTP to a service call. Queries, transactions, cache and queues belong in the service."
+              },
+              {
+                "name": "@nestjs/bullmq",
+                "message": "A controller maps HTTP to a service call. Queries, transactions, cache and queues belong in the service."
+              }
+            ],
+            "patterns": [
+              {
+                "group": [
+                  "**/infra/prisma/*",
+                  "**/infra/redis/*",
+                  "**/infra/queue/*",
+                  "**/generated/**",
+                  "@prisma/*"
+                ],
+                "message": "A controller maps HTTP to a service call. Queries, transactions, cache and queues belong in the service."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/api/src/modules/**"],
+      "excludeFiles": ["**/*.processor.ts", "**/*.spec.ts"],
+      "rules": { "repo/app-exception-only": "error" }
+    },
+    {
+      "files": ["apps/api/src/**"],
+      "excludeFiles": ["**/*.spec.ts"],
+      "rules": {
+        "repo/prisma-model-ownership": [
+          "error",
+          {
+            "owners": {
+              "user": ["apps/api/src/modules/users/"],
+              "task": ["apps/api/src/modules/tasks/"],
+              "device": ["apps/api/src/modules/devices/", "apps/api/src/infra/push/"]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+{
+  "text": "Typography: shadcn ships no type component, only docs classes.",
+  "text-link": "A Next Link with the text look; shadcn's Button link variant is a button, not inline text."
+}

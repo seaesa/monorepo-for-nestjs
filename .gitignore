@@ -17,8 +17,6 @@ node_modules
 blob-report/
 coverage
 test-results/
-playwright/.cache/
-playwright-report/
 
 
 # Turbo
@@ -48,6 +46,7 @@ dist
 !.vscode/tasks.json
 !.vscode/launch.json
 !.vscode/extensions.json
+!.vscode/mcp.json
 
 # Debug
 logs
@@ -60,3 +59,15 @@ pnpm-debug.log*
 # Misc
 .DS_Store
 *.pem
+
+# Tooling
+.playwright-mcp/
+
+# agent skills: restored from skills-lock.json and pnpm (`pnpm skills:install`)
+.agents/skills/
+.claude/skills/
+.expo/
+*.tsbuildinfo
+.serena
+.superpowers/
+.impeccable/

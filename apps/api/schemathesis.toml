@@ -1,0 +1,29 @@
+# API fuzzing (`pnpm --filter api fuzz`, CI job `e2e`): Schemathesis generates requests from
+# /openapi.json and fails on 5xx, responses that break the schema, and valid input the API
+# rejects. Silence a check per operation only with a reason; never disable one globally.
+
+[generation]
+# The API refuses U+0000 in any string (PostgreSQL text cannot store it; see `parseWith`).
+allow-x00 = false
+
+[checks]
+# TRACE/CONNECT answer 405 without an `Allow` header from the HTTP server, not from our code.
+unsupported_method.enabled = false
+
+[[operations]]
+# These tokens are opaque: only values the API emailed are valid, which a schema cannot express.
+include-path-regex = "^/auth/(email/verify|password/reset)$"
+checks.positive_data_acceptance.enabled = false
+
+[[operations]]
+# Text fields are trimmed before their length checks (`z.string().trim().min(1)`), so `" "` is
+# too short although the documented `minLength: 1` allows it. JSON Schema cannot express trimming.
+include-name = [
+  "POST /devices",
+  "POST /devices/unregister",
+  "POST /auth/register",
+  "PATCH /auth/me",
+  "POST /tasks",
+  "PATCH /tasks/{id}",
+]
+checks.positive_data_acceptance.enabled = false

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://raw.githubusercontent.com/streetsidesoftware/cspell/main/cspell.schema.json",
+  "version": "0.2",
+  "import": ["./tools/lint/cspell.base.json"],
+  "dictionaryDefinitions": [
+    { "name": "project-words", "path": "./.cspell/project-words.txt", "addWords": true }
+  ],
+  "ignorePaths": [
+    "apps/api/prisma/migrations/**",
+    "apps/mobile/uniwind-types.d.ts",
+    "**/locales/vi/**",
+    ".playwright-mcp/**",
+    ".serena/**",
+    ".superpowers/**"
+  ]
+}

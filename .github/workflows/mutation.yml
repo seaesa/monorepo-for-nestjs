@@ -1,0 +1,45 @@
+name: Mutation
+
+# Can the unit tests fail? Coverage only proves code ran; Stryker breaks the changed service and
+# common code (`>` to `>=`, dropped calls, ...) and expects a test to fail. Only files this PR changes.
+on:
+  pull_request:
+    paths: ['apps/api/src/modules/**/*.service.ts', 'apps/api/src/common/**/*.ts']
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    name: API (Stryker)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Changed files
+        id: changed
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: |
+          files=$(git diff --name-only --diff-filter=AMR "$BASE"...HEAD -- \
+              'apps/api/src/modules/*.service.ts' 'apps/api/src/common/*.ts' ':(exclude)*.spec.ts' \
+            | sed 's#^apps/api/##' | paste -sd, -)
+          echo "files=$files" >> "$GITHUB_OUTPUT"
+          echo "Mutating: ${files:-nothing}"
+      - if: steps.changed.outputs.files != ''
+        uses: ./.github/actions/setup
+      - if: steps.changed.outputs.files != ''
+        run: pnpm db:generate
+      # The break threshold in apps/api/stryker.config.json fails the job.
+      - if: steps.changed.outputs.files != ''
+        env:
+          FILES: ${{ steps.changed.outputs.files }}
+        run: pnpm --filter api exec stryker run --mutate "$FILES"
+      - if: always() && steps.changed.outputs.files != ''
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: mutation-report
+          path: apps/api/reports/mutation/

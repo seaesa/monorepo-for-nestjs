@@ -1,0 +1,7 @@
+# Postgres migration linter (pnpm --filter api db:lint), run on the Prisma migration SQL files a branch adds.
+# Rules below are excluded on purpose; add a reason next to any new exclusion.
+excluded_rules = ["prefer-text-field", "prefer-bigint-over-int"]
+pg_version = "18"
+# Prisma sends each migration.sql as one multi-statement query, which Postgres runs in a single
+# implicit transaction: a failed migration rolls back whole.
+assume_in_transaction = true
