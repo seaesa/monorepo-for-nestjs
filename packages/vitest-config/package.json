@@ -1,0 +1,39 @@
+{
+  "name": "@repo/vitest-config",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/entry.js",
+  "types": "./dist/entry.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/entry.d.ts",
+      "default": "./dist/entry.js"
+    }
+  },
+  "devDependencies": {
+    "@swc/core": "1.16.22",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  },
+  "scripts": {
+    "build": "tsc"
+  },
+  "dependencies": {
+    "unplugin-swc": "2.0.0"
+  },
+  "peerDependencies": {
+    "@swc/core": "*",
+    "vitest": "*"
+  },
+  "typeCoverage": {
+    "atLeast": 98.5,
+    "strict": true,
+    "ignoreCatch": true,
+    "ignoreFiles": [
+      "dist/**",
+      "**/*.d.ts"
+    ]
+  }
+}

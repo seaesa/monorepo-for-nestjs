@@ -1,0 +1,303 @@
+{
+  "$comment": "Where each kind of file lives. Checked by tools/lint/structure.mjs; see tools/README.md. A file that fits nowhere means the code belongs somewhere that already exists.",
+  "ignore": ["apps/api/src/generated/**"],
+  "allow": [
+    {
+      "files": "{.dependency-cruiser.cjs,.dockerignore,.editorconfig,.git-blame-ignore-revs,.gitignore,.jscpd.json,.npmrc,.oxfmtrc.json,.oxlintrc.json,.release-please-manifest.json,AGENTS.md,CLAUDE.md,README.md,commitlint.config.ts,cspell.json,docker-compose.yml,knip.json,lefthook.yml,mise.toml,osv-scanner.toml,package.json,pnpm-lock.yaml,pnpm-workspace.yaml,release-please-config.json,renovate.json,sgconfig.yml,structure.config.json,env.config.json,tsconfig.json,turbo.json}",
+      "why": "repo root: tool configs only"
+    },
+    {
+      "files": ".claude/settings.json",
+      "why": "agent hooks"
+    },
+    {
+      "files": "{.mcp.json,opencode.json,.vscode/mcp.json,skills-lock.json}",
+      "why": "agent MCP servers and skills lock"
+    },
+    {
+      "files": ".cspell/project-words.txt",
+      "why": "project words"
+    },
+    {
+      "files": ".github/{CODEOWNERS,pull_request_template.md,zizmor.yml}",
+      "why": "GitHub"
+    },
+    {
+      "files": ".github/{actions/*/action.yml,ISSUE_TEMPLATE/*.yml,workflows/*.yml}",
+      "why": "GitHub"
+    },
+    {
+      "files": "tools/README.md",
+      "why": "shared tooling"
+    },
+    {
+      "files": "tools/{agent,lint,sync}/*.{mjs,sh,json}",
+      "why": "shared tooling"
+    },
+    {
+      "files": "tools/ast-grep/{rules,tests}/*.yml",
+      "why": "ast-grep rules"
+    },
+    {
+      "files": "docs/adr/{README,template}.md",
+      "why": "ADR index"
+    },
+    {
+      "files": "docs/adr/[0-9][0-9][0-9][0-9]-*.md",
+      "why": "one decision per numbered ADR"
+    },
+    {
+      "files": "docs/agents/*.md",
+      "why": "agent topic guides"
+    },
+    {
+      "files": "apps/api/{.env.example,.gitignore,.squawk.toml,.prismalintrc.json,.swcrc,AGENTS.md,CLAUDE.md,Dockerfile,openapi.json,package.json,prisma.config.ts,schemathesis.toml,stryker.config.json,tsconfig.build.json,tsconfig.json,vitest.config.mts,vitest.e2e.config.mts}",
+      "why": "api root: configs"
+    },
+    {
+      "files": "apps/api/prisma/schema.prisma",
+      "why": "the one Prisma schema"
+    },
+    {
+      "files": "apps/api/prisma/migrations/migration_lock.toml",
+      "why": "Prisma"
+    },
+    {
+      "files": "apps/api/prisma/migrations/[0-9]*_*/migration.sql",
+      "why": "pnpm db:migrate output"
+    },
+    {
+      "files": "apps/api/scripts/*.{mjs,sh}",
+      "why": "api build/CI scripts"
+    },
+    {
+      "files": "apps/api/test/{*.e2e-spec.ts,setup-env.ts}",
+      "why": "end-to-end tests"
+    },
+    {
+      "files": "apps/api/src/{app.module,configure-app,instrument,main,worker.module,worker,contract-coverage.spec}.ts",
+      "why": "entry points; new code goes in a module, infra or common"
+    },
+    {
+      "files": "apps/api/src/config/*.ts",
+      "why": "env schema and typed config"
+    },
+    {
+      "files": "apps/api/src/common/*.ts",
+      "why": "small cross-module helpers"
+    },
+    {
+      "files": "apps/api/src/common/*/*.ts",
+      "why": "cross-module building blocks (guards, decorators, pipes, filters)"
+    },
+    {
+      "files": "apps/api/src/infra/*.ts",
+      "why": "infra wiring"
+    },
+    {
+      "files": "apps/api/src/infra/*/*.ts",
+      "why": "one folder per infrastructure concern"
+    },
+    {
+      "files": "apps/api/src/modules/<m>/<m>.module.ts",
+      "why": "the module, named after its folder"
+    },
+    {
+      "files": "apps/api/src/modules/<m>/*.{controller,service,processor,policy}.ts",
+      "why": "Nest module parts"
+    },
+    {
+      "files": "apps/api/src/modules/<m>/*.{service,policy,controller,processor}.spec.ts",
+      "why": "unit test next to the file it tests"
+    },
+    {
+      "files": "apps/api/src/modules/mail/templates/*.{tsx,spec.ts}",
+      "why": "React Email templates; the copy comes from the i18n email namespace"
+    },
+    {
+      "files": "apps/web/{.env.example,.gitignore,AGENTS.md,CLAUDE.md,Dockerfile,components.json,next.config.ts,package.json,postcss.config.mjs,tsconfig.json,turbo.json}",
+      "why": "web root: configs"
+    },
+    {
+      "files": "apps/web/public/**",
+      "why": "static files"
+    },
+    {
+      "files": "apps/web/src/{instrumentation,instrumentation-client,proxy}.ts",
+      "why": "Next.js entry files"
+    },
+    {
+      "files": "apps/web/src/app/favicon.ico",
+      "why": "Next.js metadata file"
+    },
+    {
+      "files": "apps/web/src/app/**/{page,layout,loading,error,not-found,global-error,template,default}.tsx",
+      "why": "App Router files only; components go in features/ or components/"
+    },
+    {
+      "files": "apps/web/src/app/**/route.ts",
+      "why": "route handler"
+    },
+    {
+      "files": "apps/web/src/components/*.tsx",
+      "why": "app-wide shell components"
+    },
+    {
+      "files": "apps/web/src/components/ui.lock.json",
+      "why": "ui lock"
+    },
+    {
+      "files": "apps/web/src/components/ui/*.tsx",
+      "why": "shadcn output (pnpm ui:add)"
+    },
+    { "files": "apps/web/src/components/reui.lock.json", "why": "ui lock" },
+    {
+      "files": "apps/web/src/components/reui/**/*.tsx",
+      "why": "@reui output (pnpm ui:add @reui/<name>); multi-file items keep their folder"
+    },
+    {
+      "files": "apps/web/src/components/form/*.tsx",
+      "why": "form building blocks"
+    },
+    {
+      "files": "apps/web/src/components/design-system/{*,data-table/*}.tsx",
+      "why": "shared app components built from ui/ (ListStates, ListPagination)"
+    },
+    { "files": "apps/web/src/features/*/hooks/use-*.ts", "why": "web-only feature hooks" },
+    {
+      "files": "apps/web/src/features/*/components/*.tsx",
+      "why": "feature UI"
+    },
+    {
+      "files": "apps/web/src/hooks/use-*.ts",
+      "why": "app-wide hooks"
+    },
+    {
+      "files": "apps/web/src/lib/*.ts",
+      "why": "web-only helpers"
+    },
+    {
+      "files": "apps/web/src/styles/*.css",
+      "why": "global styles"
+    },
+    {
+      "files": "apps/mobile/{.env.example,.gitignore,AGENTS.md,CLAUDE.md,LICENSE,app.config.ts,components.json,eas.json,metro.config.js,package.json,tsconfig.json,uniwind-types.d.ts}",
+      "why": "mobile root: configs"
+    },
+    {
+      "files": "apps/mobile/.vscode/*.json",
+      "why": "editor settings"
+    },
+    {
+      "files": "apps/mobile/assets/**/*.{png,jpg,svg,ttf,otf,json}",
+      "why": "images, fonts, icon"
+    },
+    {
+      "files": "apps/mobile/src/{expo-types.d.ts,global.css}",
+      "why": "mobile entry types and styles"
+    },
+    {
+      "files": "apps/mobile/src/app/**/*.tsx",
+      "why": "Expo Router screens; logic goes in features/"
+    },
+    {
+      "files": "apps/mobile/src/components/*.tsx",
+      "why": "app-wide components"
+    },
+    {
+      "files": "apps/mobile/src/components/ui.lock.json",
+      "why": "ui lock"
+    },
+    {
+      "files": "apps/mobile/src/components/ui/*.tsx",
+      "why": "React Native Reusables output (pnpm ui:add)"
+    },
+    {
+      "files": "apps/mobile/src/components/form/*.tsx",
+      "why": "form building blocks"
+    },
+    {
+      "files": "apps/mobile/src/device/*/*.ts",
+      "why": "device APIs (location, notifications)"
+    },
+    {
+      "files": "apps/mobile/src/features/*/components/*.tsx",
+      "why": "feature UI"
+    },
+    {
+      "files": "apps/mobile/src/lib/*.ts",
+      "why": "mobile-only helpers"
+    },
+    {
+      "files": "apps/mobile/src/providers/*.{ts,tsx}",
+      "why": "app providers and startup hooks"
+    },
+    {
+      "files": "packages/*/{AGENTS.md,CLAUDE.md,package.json,tsconfig.json,tsconfig.spec.json,vitest.config.mts,stryker.config.json}",
+      "why": "package root: configs"
+    },
+    {
+      "files": "packages/client/src/index.ts",
+      "why": "public API"
+    },
+    {
+      "files": "packages/client/src/features/<f>/<f>.{queries,forms,api}.ts",
+      "why": "server state per feature"
+    },
+    {
+      "files": "packages/client/src/features/<f>/<f>.{queries,forms,api}.spec.ts",
+      "why": "unit test"
+    },
+    {
+      "files": "packages/client/src/{date,form,geo,http,i18n,preferences,query,session,socket}/*.ts",
+      "why": "client infrastructure areas"
+    },
+    {
+      "files": "packages/contracts/src/*.ts",
+      "why": "shared contract building blocks"
+    },
+    {
+      "files": "packages/contracts/src/modules/*.ts",
+      "why": "one contract file per API module"
+    },
+    {
+      "files": "packages/i18n/src/*.ts",
+      "why": "i18n runtime"
+    },
+    {
+      "files": "packages/i18n/src/locales/*/*.ts",
+      "why": "one folder per locale"
+    },
+    {
+      "files": "packages/vitest-config/src/*.ts",
+      "why": "shared Vitest presets"
+    },
+    {
+      "files": "packages/theme/{scripts/*.mjs,src/*.ts}",
+      "why": "design tokens and their build"
+    },
+    {
+      "files": "packages/typescript-config/*.json",
+      "why": "shared tsconfig presets"
+    }
+  ],
+  "requires": [
+    {
+      "if": "apps/api/src/modules/<m>/<n>.service.ts",
+      "then": "apps/api/src/modules/<m>/<n>.service.spec.ts",
+      "why": "every service has a unit test",
+      "baseline": [
+        "apps/api/src/modules/devices/devices.service.ts",
+        "apps/api/src/modules/mail/mail.service.ts",
+        "apps/api/src/modules/tasks/task-reminders.service.ts",
+        "apps/api/src/modules/auth/token.service.ts",
+        "apps/api/src/modules/users/users.service.ts"
+      ]
+    },
+    {
+      "if": "apps/api/src/modules/<m>/<m>.controller.ts",
+      "then": "packages/contracts/src/modules/<m>.ts",
+      "why": "a controller serves a contract from packages/contracts"
+    }
+  ]
+}

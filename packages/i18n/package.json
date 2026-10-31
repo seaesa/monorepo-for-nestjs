@@ -1,0 +1,50 @@
+{
+  "name": "@repo/i18n",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Translations for web, mobile and the API (emails, push): typed dictionaries, error and validation messages.",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsc -p tsconfig.json --watch --preserveWatchOutput",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.spec.json --noEmit",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@repo/contracts": "workspace:*",
+    "i18next": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "workspace:*",
+    "@repo/vitest-config": "workspace:*",
+    "@vitest/coverage-v8": "5.1.2",
+    "typescript": "catalog:",
+    "vitest": "5.1.2"
+  },
+  "typeCoverage": {
+    "atLeast": 98.5,
+    "strict": true,
+    "ignoreCatch": true,
+    "ignoreFiles": [
+      "**/generated/**",
+      "**/components/ui/**",
+      "**/*.d.ts",
+      ".next/**",
+      ".expo/**",
+      "dist/**"
+    ]
+  }
+}

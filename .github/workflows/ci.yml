@@ -1,0 +1,110 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  BASE_REF: ${{ github.base_ref }} # read via env, never expanded into a script
+  TURBO_TELEMETRY_DISABLED: 1
+  LEFTHOOK: 0
+  # Smoke-build value only; deploys pass the real API URL.
+  NEXT_PUBLIC_API_URL: http://localhost:3000
+
+jobs:
+  # Every repo gate (`pnpm check`): generate, format, package hygiene, ui lock, disable reasons,
+  # dead code, boundaries, spelling, duplication, lint, type coverage, types, unit tests, builds.
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # commitlint, squawk and diff-cover compare against the base branch
+      - uses: ./.github/actions/setup
+      - name: Lint commit messages
+        if: github.event_name == 'pull_request'
+        run: >-
+          pnpm exec commitlint --from ${{ github.event.pull_request.base.sha }}
+          --to ${{ github.event.pull_request.head.sha }} --verbose
+      - run: pnpm check
+      - name: Generated files are committed (Prisma client, theme, openapi.json)
+        run: |
+          git diff --exit-code || {
+            echo "::error::Generated files are stale. Run 'pnpm generate' and commit the result."
+            exit 1
+          }
+      - name: New migrations are safe on a live database (squawk)
+        if: github.event_name == 'pull_request'
+        run: pnpm --filter api db:lint "origin/$BASE_REF"
+      - name: Lines changed by the PR are covered (diff-cover)
+        if: github.event_name == 'pull_request'
+        run: >-
+          uvx diff-cover apps/*/coverage/cobertura-coverage.xml packages/*/coverage/cobertura-coverage.xml
+          --compare-branch="origin/$BASE_REF" --fail-under=80
+
+  # API end-to-end tests against real Postgres + Redis (contract, auth, realtime).
+  e2e:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: app
+          POSTGRES_DB: app
+        ports: ['5433:5432']
+        options: >-
+          --health-cmd "pg_isready -U app" --health-interval 5s --health-timeout 3s --health-retries 10
+      redis:
+        image: redis:8-alpine
+        ports: ['6380:6379']
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://app:app@localhost:5433/app?schema=public
+      REDIS_URL: redis://localhost:6380
+      JWT_ACCESS_SECRET: ci-access-secret-ci-access-secret-0000
+      JWT_REFRESH_SECRET: ci-refresh-secret-ci-refresh-secret-000
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm --filter api db:deploy
+      - name: Migrations match schema.prisma
+        run: pnpm --filter api db:check
+      - run: pnpm turbo run test:e2e --filter=api
+      - name: The API holds its OpenAPI contract under generated input (Schemathesis)
+        run: pnpm turbo run build --filter=api && pnpm --filter api fuzz
+
+  # API contract: a PR must not break existing clients (old mobile builds keep calling the API).
+  # Intentional breaks need the `breaking-api` label and a migration plan.
+  api-contract:
+    if: github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'breaking-api')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+        with:
+          install: 'false'
+      - name: No breaking changes in openapi.json
+        run: |
+          if ! git cat-file -e "${{ github.event.pull_request.base.sha }}:apps/api/openapi.json" 2>/dev/null; then
+            echo "Base branch has no openapi.json yet."
+            exit 0
+          fi
+          git show "${{ github.event.pull_request.base.sha }}:apps/api/openapi.json" > "$RUNNER_TEMP/base.json"
+          oasdiff breaking "$RUNNER_TEMP/base.json" apps/api/openapi.json --fail-on ERR --format githubactions

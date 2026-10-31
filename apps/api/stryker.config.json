@@ -1,0 +1,24 @@
+{
+  "$schema": "../../node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "_comment": "Mutation testing: can the unit tests fail? Runs on PRs for the changed files (mutation.yml). break = the full-run score when this gate was added (35.79), rounded down. Raise it as tests grow, never lower it.",
+  "testRunner": "vitest",
+  "vitest": {
+    "configFile": "vitest.config.mts"
+  },
+  "mutate": ["src/modules/**/*.service.ts", "src/common/**/*.ts", "!src/**/*.spec.ts"],
+  "coverageAnalysis": "perTest",
+  "incremental": true,
+  "incrementalFile": "reports/stryker-incremental.json",
+  "reporters": ["clear-text", "progress", "html"],
+  "htmlReporter": {
+    "fileName": "reports/mutation/index.html"
+  },
+  "thresholds": {
+    "high": 80,
+    "low": 60,
+    "break": 35
+  },
+  "tempDirName": ".stryker-tmp",
+  "concurrency": 4,
+  "plugins": ["@stryker-mutator/vitest-runner"]
+}

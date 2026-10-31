@@ -1,0 +1,6 @@
+src/generated/
+reports/
+.stryker-tmp/
+.vitest/
+.schemathesis/
+.hypothesis/
