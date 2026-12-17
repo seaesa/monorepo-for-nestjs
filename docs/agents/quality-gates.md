@@ -87,8 +87,10 @@ rule for both repos in the base file; see `tools/README.md`.
 - `pnpm lint:db`: prisma-lint (`apps/api/.prismalintrc.json`): models are singular PascalCase
   mapped to plural snake_case tables, fields camelCase mapped to snake_case, every model has
   `id`, `createdAt`, `updatedAt`, every relation field is indexed.
-- `repo/prisma-model-ownership`: a module only queries its own models through `db.tx.<model>`;
-  for another module's data, inject that module's service.
+- `repo/prisma-model-ownership`: a module only queries its own models through `db.tx.<model>`,
+  including relations reached by `select`/`include`/`where`/`orderBy`/nested writes and tables
+  named in raw SQL (read from `schema.prisma`); for another module's data, inject that module's
+  service. Read models listed under `readers` may read the tables they name, never write them.
 - ast-grep (`pnpm lint:ast`, rules in `tools/ast-grep/rules/repo.yml`): no `'use client'` on route files,
   no `z.any()`, query keys only from the shared key factories, no sleeps in tests.
 - On PRs, `mutation.yml` runs Stryker (`pnpm --filter api test:mutation`) over the changed services

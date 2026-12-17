@@ -10,6 +10,7 @@ import { translator } from '@/infra/i18n/translator';
 import type { PrismaTx } from '@/infra/prisma/transaction';
 import { PushService } from '@/infra/push/push.service';
 import { QueueName, ReminderJob, type ReminderJobData } from '@/infra/queue/queues';
+import { UsersService } from '@/modules/users/users.service';
 
 import { isReminderDue } from './task-reminder.policy';
 
@@ -20,6 +21,7 @@ export class TaskReminderProcessor extends WorkerHost implements OnApplicationBo
     private readonly db: TransactionHost<PrismaTx>,
     private readonly push: PushService,
     private readonly config: AppConfig,
+    private readonly users: UsersService,
   ) {
     super();
   }
@@ -33,13 +35,12 @@ export class TaskReminderProcessor extends WorkerHost implements OnApplicationBo
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- job.name was checked above; producers are typed by ReminderJobData
     const { taskId, dueAt } = job.data as ReminderJobData[typeof ReminderJob.TASK_DUE];
 
-    const task = await this.db.tx.task.findUnique({
-      where: { id: taskId },
-      include: { owner: { select: { locale: true } } },
-    });
+    const task = await this.db.tx.task.findUnique({ where: { id: taskId } });
     if (!task || !isReminderDue(task, new Date(), dueAt)) return;
+    const owner = await this.users.findById(task.ownerId);
+    if (!owner) return;
 
-    const t = translator(task.owner.locale, 'push');
+    const t = translator(owner.locale, 'push');
     await this.push.toUser(task.ownerId, {
       title: t('taskDue.title'),
       body: t('taskDue.body', { title: task.title }),

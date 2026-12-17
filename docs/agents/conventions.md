@@ -213,6 +213,12 @@ or keep change logs in comments.
   clients also need goes to `packages/contracts`.
 - Which module may use which is listed in `MODULE_DEPS` (`.dependency-cruiser.cjs`); a new edge is a
   reviewed change, a new module folder must be added there, and edges point one way. Each table is
-  queried only by its owner module (`repo/prisma-model-ownership` owners in `.oxlintrc.json`).
+  queried only by its owner module (`repo/prisma-model-ownership` owners in `.oxlintrc.json`); a join
+  counts as a query (a relation in `select`/`include`/`where`/`orderBy`/`_count`, a nested write in
+  `data`, a table in raw SQL). Data from another module: add a few display fields by collecting ids
+  and calling the owner's service once (join in memory with a `Map`); filter, sort or page by
+  another module's columns in the owner module, or in a read model listed under `readers` (reports,
+  dashboards: may read those tables, never write). `connect` to another module's record only sets
+  a foreign key and is allowed.
 - Jobs, mail, push, socket events and uploads run after the transaction returns, never inside a
   `@Transactional()` method or a `$transaction` callback (`no-side-effect-in-transaction`).

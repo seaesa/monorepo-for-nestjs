@@ -9,7 +9,7 @@ const MODULE_DEPS = {
   devices: [],
   health: [],
   mail: [],
-  tasks: [],
+  tasks: ['users'],
   users: [],
 };
 
