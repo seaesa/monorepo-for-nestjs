@@ -1,0 +1,19 @@
+/// Mirrors `devicePlatforms` in @repo/contracts.
+enum DevicePlatform {
+  ios
+  android
+}
+
+/// One row per push token. Re-registering a token moves it to the current user.
+model Device {
+  id        String         @id @default(uuid(7)) @db.Uuid
+  userId    String         @map("user_id") @db.Uuid
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String         @unique
+  platform  DevicePlatform
+  createdAt DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([userId])
+  @@map("devices")
+}

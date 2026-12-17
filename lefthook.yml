@@ -22,7 +22,7 @@ pre-commit:
       glob: '*.{ts,tsx,py}'
       run: pnpm exec ast-grep scan {staged_files}
     - name: prisma
-      glob: 'apps/api/prisma/schema.prisma'
+      glob: 'apps/api/prisma/schema/*.prisma'
       run: pnpm --filter api db:lint:schema
     - name: env
       glob: '{**/.env.*,**/env.ts,**/config.py,**/app.config.ts,**/next.config.ts,env.config.json}'

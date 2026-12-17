@@ -34,7 +34,7 @@
       ]
     },
     "db:generate": {
-      "inputs": ["prisma/schema.prisma"],
+      "inputs": ["prisma/schema/*.prisma"],
       "outputs": ["src/generated/**"]
     },
     "db:migrate": {

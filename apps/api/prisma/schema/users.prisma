@@ -1,0 +1,28 @@
+/// Mirrors `locales` in @repo/contracts.
+/// What a user may do beyond their own data; see common/authorization.
+enum Role {
+  USER
+  ADMIN
+}
+
+enum Locale {
+  en
+  vi
+}
+
+model User {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  email           String    @unique
+  name            String
+  passwordHash    String    @map("password_hash")
+  /// en | vi. Language for emails and push notifications; the app syncs it from Settings.
+  locale          Locale    @default(en)
+  role            Role      @default(USER)
+  emailVerifiedAt DateTime? @map("email_verified_at") @db.Timestamptz(3)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  tasks           Task[]
+  devices         Device[]
+
+  @@map("users")
+}

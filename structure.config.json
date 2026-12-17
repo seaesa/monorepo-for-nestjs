@@ -59,7 +59,7 @@
       "why": "api root: configs"
     },
     {
-      "files": "apps/api/prisma/schema.prisma",
+      "files": "apps/api/prisma/schema/*.prisma",
       "why": "the one Prisma schema"
     },
     {

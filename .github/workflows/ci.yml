@@ -81,7 +81,7 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - run: pnpm --filter api db:deploy
-      - name: Migrations match schema.prisma
+      - name: Migrations match prisma/schema
         run: pnpm --filter api db:check
       - run: pnpm turbo run test:e2e --filter=api
       - name: The API holds its OpenAPI contract under generated input (Schemathesis)

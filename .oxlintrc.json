@@ -216,13 +216,7 @@
       "rules": {
         "repo/prisma-model-ownership": [
           "error",
-          {
-            "owners": {
-              "user": ["apps/api/src/modules/users/"],
-              "task": ["apps/api/src/modules/tasks/"],
-              "device": ["apps/api/src/modules/devices/", "apps/api/src/infra/push/"]
-            }
-          }
+          { "owners": { "device": ["apps/api/src/infra/push/"] } }
         ]
       }
     }

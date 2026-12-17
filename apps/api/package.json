@@ -18,9 +18,9 @@
     "db:deploy": "prisma migrate deploy",
     "db:studio": "prisma studio",
     "openapi:export": "pnpm build && node scripts/export-openapi.mjs && oxfmt openapi.json",
-    "db:check": "prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code",
+    "db:check": "prisma migrate diff --from-config-datasource --to-schema prisma/schema --exit-code",
     "db:lint": "scripts/lint-migrations.sh",
-    "db:lint:schema": "prisma-lint",
+    "db:lint:schema": "prisma-lint prisma/schema",
     "test:mutation": "stryker run"
   },
   "dependencies": {

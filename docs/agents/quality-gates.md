@@ -87,10 +87,11 @@ rule for both repos in the base file; see `tools/README.md`.
 - `pnpm lint:db`: prisma-lint (`apps/api/.prismalintrc.json`): models are singular PascalCase
   mapped to plural snake_case tables, fields camelCase mapped to snake_case, every model has
   `id`, `createdAt`, `updatedAt`, every relation field is indexed.
-- `repo/prisma-model-ownership`: a module only queries its own models through `db.tx.<model>`,
-  including relations reached by `select`/`include`/`where`/`orderBy`/nested writes and tables
-  named in raw SQL (read from `schema.prisma`); for another module's data, inject that module's
-  service. Read models listed under `readers` may read the tables they name, never write them.
+- `repo/prisma-model-ownership`: a model belongs to the module named by its schema file
+  (`apps/api/prisma/schema/tasks.prisma` → `modules/tasks/`). Only that module writes it
+  (`create`/`update`/`upsert`/`delete`, a nested write in `data`, `INSERT`/`UPDATE`/`DELETE` in raw
+  SQL), whatever the client variable is called; any module may read it, joins included. To change
+  another module's table, call that module's service.
 - ast-grep (`pnpm lint:ast`, rules in `tools/ast-grep/rules/repo.yml`): no `'use client'` on route files,
   no `z.any()`, query keys only from the shared key factories, no sleeps in tests.
 - On PRs, `mutation.yml` runs Stryker (`pnpm --filter api test:mutation`) over the changed services
@@ -130,7 +131,7 @@ Subject in the imperative, lower case, no period: `feat(api): add task reminders
   migrations the branch adds or edits. Prisma generates neither of the two things squawk asks
   for, so add them by hand: start every `migration.sql` with `SET lock_timeout = '5s';` and
   `SET statement_timeout = '60s';`, and map every `DateTime` to `@db.Timestamptz(3)`. Squawk
-  assumes a transaction (Prisma runs each file as one). In the e2e job `db:check` fails when `schema.prisma` and the
+  assumes a transaction (Prisma runs each file as one). In the e2e job `db:check` fails when `prisma/schema/` and the
   migrations disagree (a schema change without `prisma migrate dev`).
 - **API fuzzing**: the e2e job builds the API and runs `pnpm --filter api fuzz` (Schemathesis
   against `/openapi.json`, config `apps/api/schemathesis.toml`). It fails on a 5xx, a response that

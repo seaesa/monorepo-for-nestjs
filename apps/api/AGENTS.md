@@ -6,7 +6,7 @@ Compiled with SWC to CommonJS (`dist/`); type-checked with `tsc` (TypeScript 7).
 ## Layout
 
 ```
-prisma/schema.prisma        models (uuid v7 ids, camelCase → snake_case via @map)
+prisma/schema/<module>.prisma  models of one module (only it writes them) (uuid v7 ids, camelCase → snake_case via @map)
 prisma.config.ts            Prisma CLI config (reads .env)
 src/
   main.ts                   HTTP + socket.io bootstrap  → AppModule
