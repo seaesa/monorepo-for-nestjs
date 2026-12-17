@@ -204,13 +204,17 @@ or keep change logs in comments.
   complexity ≤ 15 (sonarjs); two identical functions fail lint, copied blocks of 8+ lines fail
   jscpd: extract them to their home instead.
 - Pure business rules in their own module (`*.policy.ts`) so they can be tested in isolation.
-- An API module is used by another only through its `*.module.ts` (Nest `imports`) and its
-  `*.service.ts` (injection); everything else in its folder is private (`api-module-isolation`).
-  Two modules that need each other's internals are one module, or the shared part moves to a
-  third one both import, or to `apps/api/src/domain/<area>/` when it is plain functions several
-  modules share (no providers; add an allow entry and an `api-domain-not-to-modules` rule with the
-  first file); `forwardRef` is refused (`api-no-forward-ref`). A pure rule the
-  clients also need goes to `packages/contracts`.
+- An API module is used by another only through its `*.module.ts` (Nest `imports`), its
+  `*.service.ts` (injection) and its `api/` folder; everything else in its folder is private
+  (`api-module-isolation`). `api/` holds plain functions over a transaction the module publishes
+  (no providers): it is the bottom of the module, never imports the module's features, and a
+  service it needs is passed in and imported as a type only. Each file there is used by another
+  module or by two features of its own module (`tools/lint/module-api.mjs`); one feature's helper
+  lives in that feature. Code two modules need belongs to the module that owns its tables, in its
+  `api/`; there is no shared `domain/` folder. Features that write the same tables are one context:
+  one module folder (`modules/<context>/`) with the features inside it and `api/` as the kernel
+  they share. `forwardRef` is refused (`api-no-forward-ref`). A pure rule the clients also need
+  goes to `packages/contracts`.
 - Which module may use which is listed in `MODULE_DEPS` (`.dependency-cruiser.cjs`); a new edge is a
   reviewed change, a new module folder must be added there, and edges point one way. Each table is
   queried only by its owner module (`repo/prisma-model-ownership` owners in `.oxlintrc.json`); a join

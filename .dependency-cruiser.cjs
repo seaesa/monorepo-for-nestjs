@@ -1,4 +1,4 @@
-const { readdirSync } = require('node:fs');
+const { existsSync, readdirSync } = require('node:fs');
 
 /**
  * Which API modules each module may use. A new edge is a reviewed change; edges point one way only:
@@ -28,6 +28,34 @@ const moduleDeps = Object.entries(MODULE_DEPS).map(([name, allowed]) => ({
     pathNot: [name, ...allowed].map((module) => `^apps/api/src/modules/${module}/`),
   },
 }));
+
+// Rules for a module's published api/ folder; added once a module has one, so none is dead.
+const hasApiFolder = readdirSync(API_MODULES).some((name) =>
+  existsSync(`${API_MODULES}/${name}/api`),
+);
+const apiFolderRules = hasApiFolder
+  ? [
+      {
+        name: 'api-module-api-is-the-bottom',
+        comment:
+          "A module's api/ folder is what it publishes to other modules: it never reaches up into the module's own features.",
+        severity: 'error',
+        from: { path: '^apps/api/src/modules/([^/]+)/api/' },
+        to: {
+          path: '^apps/api/src/modules/$1/',
+          pathNot: ['^apps/api/src/modules/$1/api/', '\\.service\\.ts$'],
+        },
+      },
+      {
+        name: 'api-module-api-only-types-of-services',
+        comment:
+          'api/ functions get a service as an argument; importing its value would make them providers.',
+        severity: 'error',
+        from: { path: '^apps/api/src/modules/[^/]+/api/' },
+        to: { path: '^apps/api/src/modules/.+\\.service\\.ts$', dependencyTypesNot: ['type-only'] },
+      },
+    ]
+  : [];
 
 /** @type {import('dependency-cruiser').IConfiguration} */
 module.exports = {
@@ -91,14 +119,19 @@ module.exports = {
     {
       name: 'api-module-isolation',
       comment:
-        'A Nest module uses another module only through its *.module.ts (imports) and *.service.ts (injection).',
+        'A Nest module uses another module only through its *.module.ts (imports), *.service.ts (injection) and api/ (published functions).',
       severity: 'error',
       from: { path: '^apps/api/src/modules/([^/]+)/' },
       to: {
         path: '^apps/api/src/modules/[^/]+/',
-        pathNot: ['^apps/api/src/modules/$1/', '\\.(module|service)\\.ts$'],
+        pathNot: [
+          '^apps/api/src/modules/$1/',
+          '\\.(module|service)\\.ts$',
+          '^apps/api/src/modules/[^/]+/api/',
+        ],
       },
     },
+    ...apiFolderRules,
     {
       name: 'api-no-prisma-service-in-modules',
       comment:
