@@ -211,3 +211,8 @@ or keep change logs in comments.
   modules share (no providers; add an allow entry and an `api-domain-not-to-modules` rule with the
   first file); `forwardRef` is refused (`api-no-forward-ref`). A pure rule the
   clients also need goes to `packages/contracts`.
+- Which module may use which is listed in `MODULE_DEPS` (`.dependency-cruiser.cjs`); a new edge is a
+  reviewed change, a new module folder must be added there, and edges point one way. Each table is
+  queried only by its owner module (`repo/prisma-model-ownership` owners in `.oxlintrc.json`).
+- Jobs, mail, push, socket events and uploads run after the transaction returns, never inside a
+  `@Transactional()` method or a `$transaction` callback (`no-side-effect-in-transaction`).

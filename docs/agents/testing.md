@@ -29,6 +29,9 @@ breaks if this fails?_ If there is no good answer, don't write the test.
   the rule into a pure function and testing that.
 - **E2E** (`apps/api/test/app.e2e-spec.ts`): real Postgres + Redis. Per new route: the happy path
   and its main error code. Use the `signUp(label)` helper; each test creates its own users.
+- **Record access** (`apps/api/test/record-access.e2e-spec.ts`): every signed-in contract route with
+  an `:id` is called as another user and must answer 403/404. A new kind of id needs a fixture in
+  `FIXTURES`, or the suite fails.
 - **Browser** (`apps/web/e2e/*.e2e-spec.ts`, Playwright, `pnpm --filter web test:browser` with the
   API and web running): every page loads with no console error, exception or 4xx/5xx
   (`fixtures.ts` fails the test), and each list's filters round-trip between the control, the URL

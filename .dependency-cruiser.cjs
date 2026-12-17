@@ -1,6 +1,38 @@
+const { readdirSync } = require('node:fs');
+
+/**
+ * Which API modules each module may use. A new edge is a reviewed change; edges point one way only:
+ * a module that needs to talk back emits a job or takes a callback.
+ */
+const MODULE_DEPS = {
+  auth: ['devices', 'mail', 'users'],
+  devices: [],
+  health: [],
+  mail: [],
+  tasks: [],
+  users: [],
+};
+
+const API_MODULES = `${__dirname}/apps/api/src/modules`;
+const unlisted = readdirSync(API_MODULES).filter((name) => !(name in MODULE_DEPS));
+if (unlisted.length > 0)
+  throw new Error(`Add ${unlisted.join(', ')} to MODULE_DEPS in .dependency-cruiser.cjs`);
+
+const moduleDeps = Object.entries(MODULE_DEPS).map(([name, allowed]) => ({
+  name: `api-module-deps-${name}`,
+  severity: 'error',
+  comment: `${name} may only use: ${allowed.join(', ') || 'no other module'} (MODULE_DEPS).`,
+  from: { path: `^apps/api/src/modules/${name}/` },
+  to: {
+    path: '^apps/api/src/modules/',
+    pathNot: [name, ...allowed].map((module) => `^apps/api/src/modules/${module}/`),
+  },
+}));
+
 /** @type {import('dependency-cruiser').IConfiguration} */
 module.exports = {
   forbidden: [
+    ...moduleDeps,
     {
       name: 'no-circular',
       severity: 'error',
