@@ -1,0 +1,7 @@
+id: email-html-in-template
+valid:
+  - "const intro = 'Your task is due within a day.';"
+  - "const isLess = 'a < b';"
+invalid:
+  - 'const html = `<p>Hello ${name}</p>`;'
+  - 'const link = ''<a href="x">open</a>'';'
