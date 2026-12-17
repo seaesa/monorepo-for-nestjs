@@ -27,7 +27,7 @@
     "lint:db": "pnpm --filter api db:lint:schema",
     "lint:dead": "knip",
     "lint:deps": "node tools/lint/deps-rules.mjs && node tools/lint/module-api.mjs && depcruise apps/api packages -c .dependency-cruiser.cjs --ts-config apps/api/tsconfig.json && depcruise apps/web -c .dependency-cruiser.cjs --ts-config apps/web/tsconfig.json && depcruise apps/mobile -c .dependency-cruiser.cjs --ts-config apps/mobile/tsconfig.json",
-    "lint:disable": "! git grep -nE '(oxlint|eslint)-disable(-next-line|-line)?[[:space:]]*(\\*/)?[[:space:]]*$' -- ':!**/generated/**' ':!**/components/ui/**' ':!**/components/reui/**'",
+    "lint:disable": "! git --no-pager grep -nE '(oxlint|eslint)-disable(-next-line|-line)?[[:space:]]*(\\*/)?[[:space:]]*$' -- ':!**/generated/**' ':!**/components/ui/**' ':!**/components/reui/**'",
     "lint:dup": "jscpd",
     "lint:env": "node tools/lint/env-check.mjs",
     "lint:pkg": "sherif",
