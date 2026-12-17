@@ -76,6 +76,20 @@ module.exports = {
       to: { path: '^apps/api/src/infra/prisma/prisma\\.service\\.ts$' },
     },
     {
+      name: 'api-controller-not-to-database',
+      comment:
+        'A controller maps a route to a service; database, cache and queue access live in the service (health probes excepted).',
+      severity: 'error',
+      from: {
+        path: '^apps/api/src/modules/.+\\.controller\\.ts$',
+        pathNot: '^apps/api/src/modules/health/',
+      },
+      to: {
+        path: '^apps/api/src/(infra/(prisma|redis|queue)|generated)/',
+        dependencyTypesNot: ['type-only'],
+      },
+    },
+    {
       name: 'api-processors-in-worker-only',
       comment: 'BullMQ processors are registered only in WorkerModule, never in the HTTP app.',
       severity: 'error',
