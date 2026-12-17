@@ -9,5 +9,5 @@ export function FormError<T extends FieldValues>({
   form: UseFormReturn<T, unknown, unknown>;
 }) {
   const message = form.formState.errors.root?.server?.message;
-  return message ? <Text className="text-sm text-destructive">{message}</Text> : null;
+  return message ? <Text className="text-destructive text-sm">{message}</Text> : null;
 }

@@ -37,7 +37,7 @@ export function TextField<T extends FieldValues>({
             {...input}
           />
           {fieldState.error?.message && (
-            <Text className="text-sm text-destructive">{fieldState.error.message}</Text>
+            <Text className="text-destructive text-sm">{fieldState.error.message}</Text>
           )}
         </View>
       )}

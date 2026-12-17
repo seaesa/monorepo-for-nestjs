@@ -11,7 +11,7 @@ export function Screen({ className, children }: { className?: string; children: 
   const insets = useSafeAreaInsets();
   return (
     <ScrollView
-      className="flex-1 bg-background"
+      className="bg-background flex-1"
       keyboardShouldPersistTaps="handled"
       contentContainerClassName={cn('gap-6 px-6', className)}
       contentContainerStyle={{

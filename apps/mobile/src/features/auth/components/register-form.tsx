@@ -37,7 +37,7 @@ export function RegisterForm() {
       <Button disabled={isPending} onPress={() => void onSubmit()}>
         <Text>{t('register.submit')}</Text>
       </Button>
-      <Link href={routes.login()} className="text-center text-sm text-muted-foreground">
+      <Link href={routes.login()} className="text-muted-foreground text-center text-sm">
         {t('register.hasAccount')} {t('login.submit')}
       </Link>
     </View>
