@@ -15,8 +15,9 @@ import {
 import type { ClientInfo } from '@/common/auth';
 import { AppException } from '@/common/exceptions';
 import { AppConfig } from '@/config/app-config.service';
-import { Prisma, type User } from '@/generated/prisma/client';
+import { Prisma } from '@/generated/prisma/client';
 import type { MailRecipient } from '@/infra/queue/queues';
+import type { Account } from '@/modules/users/users.service';
 
 import { MailService } from '../mail/mail.service';
 import { UsersService } from '../users/users.service';
@@ -25,7 +26,7 @@ import { TokenService } from './token.service';
 
 /** Tokens always present here; the controller decides whether they go in cookies or the body. */
 interface SessionResult {
-  user: User;
+  user: Account;
   tokens: AuthTokens;
 }
 
@@ -39,7 +40,7 @@ let dummyHash: Promise<string> | undefined;
 const unknownUserHash = () =>
   (dummyHash ??= argon2.hash(randomBytes(DUMMY_PASSWORD_BYTES).toString('hex')));
 
-function recipient(user: User): MailRecipient {
+function recipient(user: Account): MailRecipient {
   return { userId: user.id, email: user.email, name: user.name, locale: user.locale };
 }
 
@@ -62,7 +63,7 @@ export class AuthService {
     }
 
     const passwordHash = await argon2.hash(input.password);
-    let user: User;
+    let user: Account;
     try {
       user = await this.users.create({
         email: input.email,
@@ -176,24 +177,24 @@ export class AuthService {
     this.sendVerificationEmail(user);
   }
 
-  async me(userId: string): Promise<User> {
+  async me(userId: string): Promise<Account> {
     const user = await this.users.findById(userId);
     if (!user) throw new AppException(ErrorCode.UNAUTHORIZED);
     return user;
   }
 
-  updateMe(userId: string, input: RouteBody<typeof contract.auth.updateMe>): Promise<User> {
+  updateMe(userId: string, input: RouteBody<typeof contract.auth.updateMe>): Promise<Account> {
     return this.users.update(userId, input);
   }
 
-  private sendVerificationEmail(user: User): void {
+  private sendVerificationEmail(user: Account): void {
     this.mail.enqueue(async () => {
       const token = await this.tokens.createEmailVerificationToken(user.id);
       await this.mail.sendEmailVerification({ ...recipient(user), token });
     }, 'email verification');
   }
 
-  private async session(user: User, meta: ClientInfo): Promise<SessionResult> {
+  private async session(user: Account, meta: ClientInfo): Promise<SessionResult> {
     return { user, tokens: await this.tokens.issue(user, meta) };
   }
 }

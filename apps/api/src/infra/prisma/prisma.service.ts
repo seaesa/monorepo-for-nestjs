@@ -2,7 +2,10 @@ import { Injectable, type OnModuleDestroy } from '@nestjs/common';
 import { PrismaPg } from '@prisma/adapter-pg';
 
 import { AppConfig } from '@/config/app-config.service';
-import { PrismaClient } from '@/generated/prisma/client';
+import { type Prisma, PrismaClient } from '@/generated/prisma/client';
+
+/** Columns no query returns unless it asks for them by name (`omit: { passwordHash: false }`). */
+const OMIT = { user: { passwordHash: true } } as const satisfies Prisma.GlobalOmitConfig;
 
 /**
  * `connection_limit` is per process: sum over all API + worker replicas must stay
@@ -10,12 +13,16 @@ import { PrismaClient } from '@/generated/prisma/client';
  * a Nest API under load, and unbounded pooling exhausts Postgres when you scale out.
  */
 @Injectable()
-export class PrismaService extends PrismaClient implements OnModuleDestroy {
+export class PrismaService
+  extends PrismaClient<Prisma.PrismaClientOptions & { omit: typeof OMIT }>
+  implements OnModuleDestroy
+{
   constructor(config: AppConfig) {
     const connectionString = config.get('DATABASE_URL');
     const max = config.get('DATABASE_POOL_SIZE');
 
     super({
+      omit: OMIT,
       adapter: new PrismaPg({
         connectionString,
         max,
