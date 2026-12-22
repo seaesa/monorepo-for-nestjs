@@ -22,7 +22,7 @@ src/
     (app)/                  signed-in pages (tasks, settings) + header
     verify-email/           reachable signed in or out (email link)
   components/
-    ui/                     shadcn components (generated, style base-maia); locked, never edit
+    ui/                     shadcn components (generated, style base-vega); locked, never edit
     reui/                   ReUI components from the @reui registry (generated, stamped @ts-nocheck); locked, never edit
     form/                   TextField, FormError: react-hook-form bindings for ui/
     <purpose>/              your variants of ui/ primitives (wrap, don't edit ui/)

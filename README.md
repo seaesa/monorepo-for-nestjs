@@ -28,7 +28,7 @@ api ── BullMQ ──► worker.ts
 | Realtime      | socket.io with a Redis adapter, per-user rooms, best-effort delivery                                 |
 | Client SDK    | `request(route, input)`, react-query hooks, session + preferences stores, i18n, form helpers         |
 | Observability | Structured logs with request ids, Prometheus metrics at `/metrics`, `/health` with dependency probes |
-| Web           | Next.js 16 App Router, shadcn (base-maia), shared tokens, auth + tasks + settings screens            |
+| Web           | Next.js 16 App Router, shadcn (base-vega), shared tokens, auth + tasks + settings screens            |
 | Mobile        | Expo 58, React Native Reusables + Uniwind, push, location, EAS release on tag                        |
 | Quality       | oxlint (type-aware), oxfmt, dependency-cruiser, knip, cspell, jscpd, sherif, lefthook, commitlint    |
 

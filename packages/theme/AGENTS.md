@@ -1,6 +1,6 @@
 # @repo/theme — design tokens for web and mobile
 
-The **only** place colors, radius and font families are defined. Web (shadcn, `base-maia`) and mobile (React Native Reusables + Uniwind) both render from it, so a change here restyles both apps.
+The **only** place colors, radius and font families are defined. Web (shadcn, `base-vega`) and mobile (React Native Reusables + Uniwind) both render from it, so a change here restyles both apps.
 
 ## Files
 
