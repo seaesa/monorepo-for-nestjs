@@ -7,8 +7,10 @@ import {
   ErrorCode,
   type ListTasksQuery,
   type RouteResult,
+  type TaskStatsQuery,
   type UpdateTaskInput,
   contract,
+  limits,
   taskSchema,
 } from '@repo/contracts';
 
@@ -22,6 +24,9 @@ import type { PrismaTx } from '@/infra/prisma/transaction';
 import { RealtimeService } from '@/infra/realtime/realtime.service';
 
 import { TaskRemindersService } from './task-reminders.service';
+
+const MINUTE_MS = 60_000;
+const DAY_MS = 86_400_000;
 
 type TaskResult = RouteResult<typeof contract.tasks.get>;
 
@@ -50,6 +55,33 @@ export class TasksService {
       this.db.tx.task.count({ where }),
     ]);
     return { items: rows.map(toTask), meta: pageMeta(query, total) };
+  }
+
+  /** The figures of the overview, over the tasks the actor may see. */
+  async stats(
+    actor: AuthUser,
+    { utcOffset }: Required<TaskStatsQuery>,
+  ): Promise<RouteResult<typeof contract.tasks.stats>> {
+    const visible = accessibleBy(defineAbilityFor(actor)).ofType('Task');
+    const now = new Date();
+    const [groups, overdue, createdByDay] = await Promise.all([
+      this.db.tx.task.groupBy({ by: ['status'], where: visible, _count: true }),
+      this.db.tx.task.count({
+        where: { AND: [visible, { status: { not: 'DONE' }, dueAt: { lt: now } }] },
+      }),
+      // One indexed count per day: Prisma cannot group by a day, and raw SQL would skip the ability.
+      Promise.all(
+        lastDays(now, utcOffset).map(async ({ date, from, to }) => ({
+          date,
+          count: await this.db.tx.task.count({
+            where: { AND: [visible, { createdAt: { gte: from, lt: to } }] },
+          }),
+        })),
+      ),
+    ]);
+    const byStatus = { TODO: 0, IN_PROGRESS: 0, DONE: 0 };
+    for (const group of groups) byStatus[group.status] = group._count;
+    return { byStatus, overdue, createdByDay };
   }
 
   async get(actor: AuthUser, id: string): Promise<TaskResult> {
@@ -97,6 +129,20 @@ export class TasksService {
     });
     return task;
   }
+}
+
+/** The last `limits.statsDays` calendar days at `utcOffset`, oldest first, today last. */
+function lastDays(now: Date, utcOffset: number) {
+  const offset = utcOffset * MINUTE_MS;
+  const today = Math.floor((now.getTime() + offset) / DAY_MS);
+  return Array.from({ length: limits.statsDays }, (_, index) => {
+    const start = (today - limits.statsDays + 1 + index) * DAY_MS;
+    return {
+      date: new Date(start).toISOString().slice(0, 'YYYY-MM-DD'.length),
+      from: new Date(start - offset),
+      to: new Date(start - offset + DAY_MS),
+    };
+  });
 }
 
 function toTask(row: TaskRow): TaskResult {

@@ -1,21 +1,23 @@
-import { TextLink } from '@/components/design-system/text-link';
-import { SessionGate } from '@/features/auth/components/session-gate';
-import { AppNav } from '@/features/settings/components/app-nav';
-import { routes } from '@/lib/routes';
-import { SITE_NAME } from '@/lib/site';
+import { cookies } from 'next/headers';
 
-export default function AppLayout({ children }: { children: React.ReactNode }) {
+import { AppSidebar } from '@/components/app-sidebar';
+import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
+import { TooltipProvider } from '@/components/ui/tooltip';
+import { SessionGate } from '@/features/auth/components/session-gate';
+import { UserMenu } from '@/features/auth/components/user-menu';
+import { routes } from '@/lib/routes';
+
+export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  // The sidebar writes this cookie, so a folded menu stays folded after a reload.
+  const isFolded = (await cookies()).get('sidebar_state')?.value === 'false';
   return (
     <SessionGate require="signedIn" redirectTo={routes.login()}>
-      <div className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col px-6">
-        <header className="flex items-center justify-between py-6">
-          <TextLink href={routes.tasks()} isStrong>
-            {SITE_NAME}
-          </TextLink>
-          <AppNav />
-        </header>
-        <main className="flex-1 pb-16">{children}</main>
-      </div>
+      <TooltipProvider>
+        <SidebarProvider defaultOpen={!isFolded}>
+          <AppSidebar footer={<UserMenu />} />
+          <SidebarInset className="min-w-0">{children}</SidebarInset>
+        </SidebarProvider>
+      </TooltipProvider>
     </SessionGate>
   );
 }

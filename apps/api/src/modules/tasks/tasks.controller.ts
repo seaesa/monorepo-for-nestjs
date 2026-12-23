@@ -22,6 +22,14 @@ export class TasksController {
     return this.tasks.list(user, query);
   }
 
+  @Endpoint(r.stats)
+  stats(
+    @CurrentUser() user: AuthUser,
+    @ReqQuery() query: RouteQuery<typeof r.stats>,
+  ): Promise<RouteResult<typeof r.stats>> {
+    return this.tasks.stats(user, query);
+  }
+
   @Endpoint(r.get)
   get(
     @CurrentUser() user: AuthUser,

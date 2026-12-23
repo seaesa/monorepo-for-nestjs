@@ -12,6 +12,8 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 
+import { TaskStatusBadge } from './task-status-badge';
+
 export function TaskStatusSelect({
   value,
   onChange,
@@ -31,12 +33,14 @@ export function TaskStatusSelect({
       onValueChange={(next) => next && onChange(next)}
     >
       <SelectTrigger size="sm" aria-label={t('fields.status')}>
-        <SelectValue />
+        <SelectValue>
+          <TaskStatusBadge status={value} />
+        </SelectValue>
       </SelectTrigger>
       <SelectContent>
         {items.map((item) => (
           <SelectItem key={item.value} value={item.value}>
-            {item.label}
+            <TaskStatusBadge status={item.value} />
           </SelectItem>
         ))}
       </SelectContent>

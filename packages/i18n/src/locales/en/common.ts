@@ -12,6 +12,7 @@ export const common = {
     collapse: 'Collapse row',
   },
   list: { previousPage: 'Previous page', nextPage: 'Next page', page: 'Page {{page}} of {{last}}' },
+  account: 'Account',
   settings: {
     title: 'Settings',
     language: 'Language',

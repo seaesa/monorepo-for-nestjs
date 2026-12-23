@@ -275,7 +275,7 @@
       "why": "unit test"
     },
     {
-      "files": "packages/client/src/{date,form,geo,hooks,http,i18n,query,session,socket,stores}/*.ts",
+      "files": "packages/client/src/{date,form,geo,hooks,http,i18n,query,session,socket,stats,stores}/*.ts",
       "why": "client infrastructure areas"
     },
     {

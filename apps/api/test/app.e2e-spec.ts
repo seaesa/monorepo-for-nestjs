@@ -303,6 +303,24 @@ describe('API (e2e)', () => {
     // cspell:enable
   });
 
+  it('counts tasks for the overview, only the owner’s', async () => {
+    const owner = await signUp('stats-owner');
+    const other = await signUp('stats-other');
+    const late = new Date(Date.now() - 60_000).toISOString();
+    const add = (by: string, task: object) =>
+      http().post('/tasks').set('authorization', by).send(task).expect(201);
+    await add(owner, { title: 'Late', dueAt: late });
+    await add(owner, { title: 'Finished late', dueAt: late, status: 'DONE' });
+    await add(other, { title: 'Not mine', dueAt: late });
+
+    const { body } = await http().get('/tasks/stats').set('authorization', owner).expect(200);
+
+    expect(body).toMatchObject({ byStatus: { TODO: 1, IN_PROGRESS: 0, DONE: 1 }, overdue: 1 });
+    expect(body.createdByDay).toHaveLength(14);
+    expect(body.createdByDay.at(-1).count).toBe(2);
+    await http().get('/tasks/stats?utcOffset=9999').set('authorization', owner).expect(422);
+  });
+
   it('refuses text holding a NUL character instead of failing in the database', async () => {
     const owner = await signUp('nul-owner');
     const response = await http()

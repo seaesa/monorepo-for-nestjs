@@ -6,6 +6,7 @@ import {
   useMutation,
   useQuery,
   useQueryClient,
+  type QueryClient,
 } from '@tanstack/react-query';
 import { useDebounce } from 'ahooks';
 
@@ -30,6 +31,7 @@ export const taskKeys = {
   lists: () => [...taskKeys.all, 'list'] as const,
   list: (query: ListTasksQuery) => [...taskKeys.lists(), query] as const,
   feed: (query: ListTasksQuery) => [...taskKeys.lists(), 'feed', query] as const,
+  stats: () => [...taskKeys.all, 'stats'] as const,
   detail: (id: string) => [...taskKeys.all, 'detail', id] as const,
 };
 
@@ -79,7 +81,22 @@ export function useTaskFeed(state: TaskListState) {
   return { query, tasks: query.data?.pages.flatMap((page) => page.items) ?? [] };
 }
 
+/** Totals and the last two weeks, counted in the device's days. */
+export const useTaskStats = () =>
+  useQuery({
+    queryKey: taskKeys.stats(),
+    queryFn: () =>
+      request(contract.tasks.stats, { query: { utcOffset: -new Date().getTimezoneOffset() } }),
+  });
+
 export const useTaskQuery = (id: string) => useQuery(taskQuery(id));
+
+/** What a changed task makes stale: every list and the figures. */
+const refreshTasks = (queryClient: QueryClient) =>
+  Promise.all([
+    queryClient.invalidateQueries({ queryKey: taskKeys.lists() }),
+    queryClient.invalidateQueries({ queryKey: taskKeys.stats() }),
+  ]);
 
 export function useCreateTaskMutation() {
   const queryClient = useQueryClient();
@@ -88,7 +105,7 @@ export function useCreateTaskMutation() {
     mutationFn: (body: CreateTaskInput) => request(contract.tasks.create, { body }),
     onSuccess: (task) => {
       queryClient.setQueryData(taskKeys.detail(task.id), task);
-      return queryClient.invalidateQueries({ queryKey: taskKeys.lists() });
+      return refreshTasks(queryClient);
     },
   });
 }
@@ -100,7 +117,7 @@ export function useUpdateTaskMutation(id: string) {
     mutationFn: (body: UpdateTaskInput) => request(contract.tasks.update, { params: { id }, body }),
     onSuccess: (task) => {
       queryClient.setQueryData(taskKeys.detail(id), task);
-      return queryClient.invalidateQueries({ queryKey: taskKeys.lists() });
+      return refreshTasks(queryClient);
     },
   });
 }
@@ -111,7 +128,7 @@ export function useDeleteTaskMutation() {
     mutationFn: (id: string) => request(contract.tasks.remove, { params: { id } }),
     onSuccess: (_result, id) => {
       queryClient.removeQueries({ queryKey: taskKeys.detail(id) });
-      return queryClient.invalidateQueries({ queryKey: taskKeys.lists() });
+      return refreshTasks(queryClient);
     },
   });
 }
@@ -125,6 +142,6 @@ export function useTasksRealtime(): void {
     } else {
       queryClient.removeQueries({ queryKey: taskKeys.detail(event.id) });
     }
-    void queryClient.invalidateQueries({ queryKey: taskKeys.lists() });
+    void refreshTasks(queryClient);
   });
 }

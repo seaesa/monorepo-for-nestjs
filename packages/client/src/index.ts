@@ -27,9 +27,12 @@ export {
   formatDateTime,
   fromLocalDateTimeInput,
   fromNow,
+  formatWeekday,
   toLocalDateTimeInput,
 } from './date/date';
 
+// figures
+export { percentOf, weeklyTrend } from './stats/stats';
 // geo
 export { formatCoordinates } from './geo/geo';
 // features

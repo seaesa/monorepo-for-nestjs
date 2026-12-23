@@ -1,4 +1,4 @@
-import { format, formatDistanceToNow, type Locale as DateLocale } from 'date-fns';
+import { format, formatDistanceToNow, type Locale as DateLocale, parseISO } from 'date-fns';
 import { enUS, vi } from 'date-fns/locale';
 
 import type { Locale } from '@repo/contracts';
@@ -15,6 +15,10 @@ export const formatDate = (value: string | Date): string =>
 
 export const formatDateTime = (value: string | Date): string =>
   format(value, 'PPp', { locale: activeLocale() });
+
+/** `Mon` / `Thứ 2` for a calendar day (`2026-10-30`), which is the same day in every time zone. */
+export const formatWeekday = (day: string): string =>
+  format(parseISO(day), 'EEE', { locale: activeLocale() });
 
 /** `3 minutes ago`, in the active locale. */
 export const fromNow = (value: string | Date): string =>

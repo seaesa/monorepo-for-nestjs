@@ -38,6 +38,9 @@ const light = {
   sidebarAccentForeground: 'oklch(0.205 0 0)',
   sidebarBorder: 'oklch(0.922 0 0)',
   sidebarRing: 'oklch(0.708 0 0)',
+  success: 'oklch(0.56 0.15 150)',
+  warning: 'oklch(0.6 0.15 60)',
+  info: 'oklch(0.55 0.18 255)',
 };
 
 export type ColorToken = keyof typeof light;
@@ -74,6 +77,9 @@ const dark: Record<ColorToken, string> = {
   sidebarAccentForeground: 'oklch(0.985 0 0)',
   sidebarBorder: 'oklch(1 0 0 / 10%)',
   sidebarRing: 'oklch(0.556 0 0)',
+  success: 'oklch(0.74 0.16 150)',
+  warning: 'oklch(0.8 0.15 75)',
+  info: 'oklch(0.72 0.14 250)',
 };
 
 export const colors = { light, dark: dark as typeof light } as const;

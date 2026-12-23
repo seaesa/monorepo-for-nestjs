@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { okResponseSchema, paginated, paginationQuerySchema, zDateTime, zId } from '../common';
-import { geoBounds, limits } from '../limits';
+import { geoBounds, limits, utcOffsetBounds } from '../limits';
 import { defineRoute } from '../route';
 
 export const taskStatuses = ['TODO', 'IN_PROGRESS', 'DONE'] as const;
@@ -58,6 +58,29 @@ export const listTasksQuerySchema = paginationQuerySchema.extend({
 });
 export type ListTasksQuery = z.input<typeof listTasksQuerySchema>;
 
+/** Minutes east of UTC, so "today" is the caller's day. One offset covers the whole period: around
+ * a daylight-saving change the older days are off by an hour. */
+export const taskStatsQuerySchema = z.object({
+  utcOffset: z.coerce
+    .number<number>()
+    .int()
+    .min(utcOffsetBounds.min)
+    .max(utcOffsetBounds.max)
+    .default(0),
+});
+export type TaskStatsQuery = z.input<typeof taskStatsQuerySchema>;
+
+export const taskStatsSchema = z
+  .object({
+    byStatus: z.object({ TODO: z.number(), IN_PROGRESS: z.number(), DONE: z.number() }),
+    /** Past their due time and not done. */
+    overdue: z.number(),
+    /** Tasks created on each of the last `limits.statsDays` days, oldest first, today last. */
+    createdByDay: z.array(z.object({ date: z.iso.date(), count: z.number() })),
+  })
+  .meta({ id: 'TaskStats' });
+export type TaskStats = z.output<typeof taskStatsSchema>;
+
 const TASK_PATH = '/tasks/:id';
 
 export const tasksRoutes = {
@@ -66,6 +89,13 @@ export const tasksRoutes = {
     path: '/tasks',
     query: listTasksQuerySchema,
     response: paginated(taskSchema),
+  }),
+  // Before `get`: `/tasks/:id` would match it otherwise.
+  stats: defineRoute({
+    method: 'GET',
+    path: '/tasks/stats',
+    query: taskStatsQuerySchema,
+    response: taskStatsSchema,
   }),
   get: defineRoute({ method: 'GET', path: TASK_PATH, response: taskSchema }),
   create: defineRoute({

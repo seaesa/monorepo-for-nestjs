@@ -13,6 +13,7 @@ export const routes = {
   login: () => '/login' as const,
   register: () => '/register' as const,
   forgotPassword: () => '/forgot-password' as const,
+  overview: () => '/overview' as const,
   tasks: () => '/tasks' as const,
   settings: () => '/settings' as const,
 };

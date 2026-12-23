@@ -33,6 +33,8 @@ function setup() {
     create: vi.fn().mockResolvedValue(row),
     update: vi.fn().mockResolvedValue(row),
     delete: vi.fn(),
+    count: vi.fn().mockResolvedValue(0),
+    groupBy: vi.fn().mockResolvedValue([]),
   };
   const reminders = { sync: vi.fn(), cancel: vi.fn() };
   const realtime = { toUser: vi.fn() };
@@ -75,6 +77,34 @@ describe('TasksService', () => {
       'task.changed',
       expect.objectContaining({ type: 'upserted' }),
     );
+  });
+
+  it("counts each day from the caller's midnight, today last", async () => {
+    vi.useFakeTimers({ now: new Date('2026-12-21T18:00:00Z') });
+    const { service, task } = setup();
+    task.groupBy.mockResolvedValue([{ status: 'DONE', _count: 2 }]);
+
+    // Hanoi, UTC+7: already the 22nd there.
+    const stats = await service.stats(owner, { utcOffset: 420 });
+    vi.useRealTimers();
+
+    expect(stats.byStatus).toEqual({ TODO: 0, IN_PROGRESS: 0, DONE: 2 });
+    expect(stats.createdByDay.map((day) => day.date)).toEqual(
+      Array.from({ length: 14 }, (_, index) => `2026-12-${String(index + 9).padStart(2, '0')}`),
+    );
+    expect(task.count).toHaveBeenLastCalledWith({
+      where: {
+        AND: [
+          expect.objectContaining({ OR: [{ ownerId: 'owner' }] }),
+          {
+            createdAt: {
+              gte: new Date('2026-12-21T17:00:00Z'),
+              lt: new Date('2026-12-22T17:00:00Z'),
+            },
+          },
+        ],
+      },
+    });
   });
 
   it('cancels the reminder when a task is deleted', async () => {
