@@ -98,6 +98,6 @@ export const radiusScale = {
  * under this exact name with expo-font (src/hooks/use-app-fonts.ts).
  */
 export const fonts = {
-  sans: 'Figtree',
+  sans: 'Be Vietnam Pro',
   mono: 'Geist Mono',
 } as const;

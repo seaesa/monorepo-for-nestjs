@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Figtree, Geist_Mono } from 'next/font/google';
+import { Be_Vietnam_Pro, Geist_Mono } from 'next/font/google';
 
 import { Providers } from '@/components/providers';
 import { getRequestLocale } from '@/lib/locale';
@@ -8,7 +8,11 @@ import { cn } from '@/lib/utils';
 
 import '../styles/globals.css';
 
-const fontSans = Figtree({ subsets: ['latin'], variable: '--font-sans' });
+const fontSans = Be_Vietnam_Pro({
+  subsets: ['latin', 'vietnamese'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-sans',
+});
 const fontMono = Geist_Mono({ subsets: ['latin'], variable: '--font-mono' });
 
 export const metadata: Metadata = {
