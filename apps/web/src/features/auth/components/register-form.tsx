@@ -4,13 +4,11 @@ import { useTranslation } from 'react-i18next';
 
 import { useRegisterForm } from '@repo/client';
 
-import { Text } from '@/components/design-system/text';
-import { TextLink } from '@/components/design-system/text-link';
 import { FormError } from '@/components/form/form-error';
+import { PasswordField } from '@/components/form/password-field';
 import { SubmitButton } from '@/components/form/submit-button';
 import { TextField } from '@/components/form/text-field';
 import { FieldGroup } from '@/components/ui/field';
-import { routes } from '@/lib/routes';
 
 export function RegisterForm() {
   const { t } = useTranslation('auth');
@@ -28,18 +26,16 @@ export function RegisterForm() {
           type="email"
           autoComplete="email"
         />
-        <TextField
+        <PasswordField
           form={form}
           name="password"
           label={t('fields.password')}
-          type="password"
           autoComplete="new-password"
         />
-        <TextField
+        <PasswordField
           form={form}
           name="confirmPassword"
           label={t('fields.confirmPassword')}
-          type="password"
           autoComplete="new-password"
         />
         <SubmitButton
@@ -47,12 +43,6 @@ export function RegisterForm() {
           label={t('register.submit')}
           pendingLabel={t('register.submitting')}
         />
-        <div className="text-center">
-          <Text size="sm" tone="muted">
-            {t('register.hasAccount')}{' '}
-            <TextLink href={routes.login()}>{t('login.submit')}</TextLink>
-          </Text>
-        </div>
       </FieldGroup>
     </form>
   );

@@ -25,7 +25,7 @@ src/
     ui/                     shadcn components ReUI does not ship (generated, style base-vega); locked, never edit
     reui/                   ReUI components from the @reui registry (generated, stamped @ts-nocheck); locked, never edit
     blocks/                 sections adapted from blocks.so (created with the first one): props in, no API or translation inside
-    form/                   TextField, FormError, SubmitButton: react-hook-form bindings for ui/; FormCard, FormNotice: the card a form page sits in, and what replaces it once done
+    form/                   TextField, PasswordField, FormError, SubmitButton: react-hook-form bindings for ui/; FormNotice: what replaces a form page once done (the page itself sits in blocks/login-08)
     <purpose>/              your variants of ui/ primitives (wrap, don't edit ui/)
     providers.tsx           configureClient (cookie mode), query client, i18n, theme, session
   hooks/                    app-wide hooks, one per use-*.ts file

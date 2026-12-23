@@ -4,9 +4,9 @@ import { useTranslation } from 'react-i18next';
 
 import { useLoginForm } from '@repo/client';
 
-import { Text } from '@/components/design-system/text';
 import { TextLink } from '@/components/design-system/text-link';
 import { FormError } from '@/components/form/form-error';
+import { PasswordField } from '@/components/form/password-field';
 import { SubmitButton } from '@/components/form/submit-button';
 import { TextField } from '@/components/form/text-field';
 import { FieldGroup } from '@/components/ui/field';
@@ -27,29 +27,22 @@ export function LoginForm() {
           type="email"
           autoComplete="email"
         />
-        <TextField
+        <PasswordField
           form={form}
           name="password"
           label={t('fields.password')}
-          type="password"
           autoComplete="current-password"
+          labelAction={
+            <TextLink href={routes.forgotPassword()} size="sm" tone="muted" isSubtle>
+              {t('forgot.link')}
+            </TextLink>
+          }
         />
         <SubmitButton
           isPending={isPending}
           label={t('login.submit')}
           pendingLabel={t('login.submitting')}
         />
-        <div className="text-center">
-          <Text size="sm" tone="muted">
-            {t('login.noAccount')}{' '}
-            <TextLink href={routes.register()}>{t('register.link')}</TextLink>
-          </Text>
-        </div>
-        <div className="text-center">
-          <TextLink href={routes.forgotPassword()} size="sm" tone="muted">
-            {t('forgot.link')}
-          </TextLink>
-        </div>
       </FieldGroup>
     </form>
   );

@@ -104,6 +104,8 @@ export const vi: Dictionary<typeof en> = {
       email: 'Email',
       password: 'Mật khẩu',
       confirmPassword: 'Xác nhận mật khẩu',
+      showPassword: 'Hiện mật khẩu',
+      hidePassword: 'Ẩn mật khẩu',
       name: 'Họ và tên',
     },
     login: {
