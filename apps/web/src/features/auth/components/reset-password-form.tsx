@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useResetPasswordForm } from '@repo/client';
 
-import { Login08 } from '@/components/blocks/login-08';
+import { FormCard } from '@/components/form/form-card';
 import { FormError } from '@/components/form/form-error';
 import { FormNotice } from '@/components/form/form-notice';
 import { PasswordField } from '@/components/form/password-field';
@@ -40,7 +40,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
   }
 
   return (
-    <Login08 title={t('reset.title')} description={t('reset.description')}>
+    <FormCard title={t('reset.title')} description={t('reset.description')}>
       <form onSubmit={onSubmit} noValidate>
         <FieldGroup>
           <FormError form={form} />
@@ -63,6 +63,6 @@ export function ResetPasswordForm({ token }: { token: string }) {
           />
         </FieldGroup>
       </form>
-    </Login08>
+    </FormCard>
   );
 }

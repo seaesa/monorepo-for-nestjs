@@ -22,10 +22,8 @@ src/
     (app)/                  signed-in pages (overview, tasks) in the sidebar shell
     verify-email/           reachable signed in or out (email link)
   components/
-    ui/                     shadcn components ReUI does not ship (generated, style base-vega); locked, never edit
-    reui/                   ReUI components from the @reui registry (generated, stamped @ts-nocheck); locked, never edit
-    blocks/                 sections adapted from blocks.so (created with the first one): props in, no API or translation inside
-    form/                   TextField, PasswordField, FormError, SubmitButton: react-hook-form bindings for ui/; FormNotice: what replaces a form page once done (the page itself sits in blocks/login-08)
+    ui/                     ReUI components (first line says so), shadcn for the rest (generated, style base-vega); locked, never edit
+    form/                   TextField, PasswordField, FormError, SubmitButton: react-hook-form bindings for ui/; FormNotice: what replaces a form page once done; FormCard: the card a signed-out page sits in
     <purpose>/              your variants of ui/ primitives (wrap, don't edit ui/)
     providers.tsx           configureClient (cookie mode), query client, i18n, theme, session
   hooks/                    app-wide hooks, one per use-*.ts file
@@ -55,17 +53,19 @@ src/
   empty) + a "Load more" button; status tabs use `FilterTabs`. Pass `isLoadingError`, not `isError`:
   a failed refresh must not take away rows already on screen.
 - **Styling generated parts:** `@shadcn/lint` lets a call site only place a `components/ui` part (layout; containers such as `CardContent` or `TableCell` also take spacing and type). A look the design repeats becomes a named `look` (and `tone`, `isSelected`…) on a wrapper in `components/design-system/` (e.g. `button.tsx` re-exporting `Button` with `look: 'inline' | 'row'`), the only folder allowed to restyle them. A runtime value reaches a class through a CSS custom property (`style={{ '--dot': color }}` with `bg-(--dot)`; typed in `src/css-properties.d.ts`). A size off the spacing scale gets a name in the `@theme` block of `styles/globals.css` (`--spacing-viewer: 75vh` → `h-viewer`), never `h-[75vh]`. No raw colours, inline styles or dynamic class strings.
-- **Markup in features and routes:** search the registries first (`pnpm exec shadcn search @reui @blocks-so @shadcn -q <what>`); add what exists (`ui:add`), then compose. Plain `div`/`span`/`section`/`Link` take layout classes only (`repo/feature-markup`); text is `<Text as size tone weight>` and inline links `<TextLink>` from `components/design-system/`; no `<p>`/`<h1>`…`<h6>`. A file named like a registry item is refused (`repo/registry-first`). Details: `docs/agents/conventions.md`.
+- **Markup in features and routes:** search the registries first (`pnpm exec shadcn search @reui @shadcn -q <what>`); add what exists (`ui:add`), then compose. Plain `div`/`span`/`section`/`Link` take layout classes only (`repo/feature-markup`); text is `<Text as size tone weight>` and inline links `<TextLink>` from `components/design-system/`; no `<p>`/`<h1>`…`<h6>`. A file named like a registry item is refused (`repo/registry-first`). Details: `docs/agents/conventions.md`.
 - **Browser tests:** `apps/web/e2e` (Playwright): `pnpm --filter web test:browser` with the API and web running (`API_URL`, `WEB_URL`; `PW_CHANNEL=chrome` uses the installed Chrome). A new page → `pages.e2e-spec.ts`; a new list filter → a round-trip test like `task-list.e2e-spec.ts`.
-- **Blocks:** a new section starts from a blocks.so block: `ui:add @blocks-so/<name>` puts it in `components/blocks/` (list at https://blocks.so; `pnpm exec shadcn view @blocks-so/<name>` to look first). Adapt it there: text, data and handlers become props, icons Hugeicons, colours tokens; the feature passes in translations, form and API state. What to change: `docs/agents/conventions.md`.
+- **Before building a screen or section by hand,** read a reference: ReUI's free examples (`https://reui.io/components/<name>.md`), blocks.so (`pnpm exec shadcn view @blocks-so/<name>`), shadcn's blocks (`shadcn view login-01`). Nothing of it is installed (`ui:add` refuses): take the arrangement and build it from our parts, named for its purpose. Steps: `docs/agents/conventions.md`.
 - **Signed-in pages:** the `(app)` layout is the shadcn sidebar with `components/app-sidebar.tsx`; a new page gets its line there. A page is `<PageHeader>` (bar with the title and main actions) then `<PageBody>`, full width; content sits in cards.
 - **Figures and states:** a number is never bare text in a plain card. Every figure is a `<StatCard>` (label, value, icon, a note on what it compares with; `badge` or `Progress` when the data has it), one per screen `isFeatured`. Every status is ReUI's `<Badge>` in its `-light` variant (`success-light`, `info-light`, `warning-light`, `destructive-light`, or `secondary` for neutral) with `radius="full"`, and every change a `<TrendBadge>`; a colour means the same everywhere. A daily series is a `<WeekChart>`. Show only figures the API really has.
-- **Tables:** a screen with columns uses the kit in `components/design-system/data-table/`:
-  `useDataTable({ id, columns, data })` (`hooks/use-data-table.ts`) → `<DataTable>`
-  with "Load more" in `footer`; `sorting: 'rows'` only when every row is loaded. Columns are `DataColumn`s (`lib/data-table.ts`) with
-  `label: (t) => t('tasks:fields.title')`; hidden columns are saved per table `id` in the
-  preferences store. Never hand-build a `<Table>` for a list. Example:
-  `features/tasks/components/task-list.tsx`.
+- **Tables:** a screen with columns uses `DataTable` (`components/design-system/data-table/`), our
+  wrapper of ReUI's data grid: `useDataTable({ id, columns, data })` (`hooks/use-data-table.ts`) →
+  `<DataTable table={…} />`, with "Load more" in `footer`. Columns are `DataColumn`s
+  (`lib/data-table.ts`) with `label: (t) => t('tasks:fields.title')`; hidden columns are saved per table `id` in the
+  preferences store. `sorting: 'rows'` only when every row is loaded. Need more (resizing, pinning,
+  row click, expanded rows)? Pass the grid's own option through `DataTable` (`tableLayout`,
+  `onRowClick`, a column's `meta`) before writing anything; never use `ui/data-grid` in a feature
+  or hand-build a `<Table>` for a list. Example: `features/tasks/components/task-list.tsx`.
 - **UI:** add components with `pnpm --filter web ui:add <name>`; it takes ReUI's when ReUI ships the
   name and shadcn's otherwise, so no component exists twice; never hand-write, copy or edit one. The wrapper answers
   **No** to every overwrite prompt (an item needing a primitive we have keeps ours; to update a

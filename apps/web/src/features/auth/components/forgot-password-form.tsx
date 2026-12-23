@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next';
 
 import { useForgotPasswordForm } from '@repo/client';
 
-import { Login08 } from '@/components/blocks/login-08';
 import { TextLink } from '@/components/design-system/text-link';
+import { FormCard } from '@/components/form/form-card';
 import { FormError } from '@/components/form/form-error';
 import { FormNotice } from '@/components/form/form-notice';
 import { SubmitButton } from '@/components/form/submit-button';
@@ -30,7 +30,7 @@ export function ForgotPasswordForm() {
   }
 
   return (
-    <Login08
+    <FormCard
       title={t('forgot.title')}
       description={t('forgot.description')}
       footer={
@@ -56,6 +56,6 @@ export function ForgotPasswordForm() {
           />
         </FieldGroup>
       </form>
-    </Login08>
+    </FormCard>
   );
 }

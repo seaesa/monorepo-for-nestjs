@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { TaskStatus } from '@repo/contracts';
 
-import { Badge, type BadgeProps } from '@/components/reui/badge';
+import { Badge, type BadgeProps } from '@/components/ui/badge';
 
 const VARIANTS = {
   TODO: 'secondary',

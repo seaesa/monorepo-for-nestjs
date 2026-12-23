@@ -8,8 +8,7 @@
       "entry": ["src/main.ts", "src/worker.ts", "test/**/*.e2e-spec.ts"]
     },
     "apps/web": {
-      "entry": ["src/app/**/*.{ts,tsx}", "e2e/*.e2e-spec.ts"],
-      "ignore": ["src/components/{ui,reui}/**"]
+      "entry": ["src/app/**/*.{ts,tsx}", "e2e/*.e2e-spec.ts", "src/components/ui/**/*.tsx"]
     },
     "apps/mobile": {
       "entry": ["src/app/**/*.tsx", "src/components/ui/*.tsx"]

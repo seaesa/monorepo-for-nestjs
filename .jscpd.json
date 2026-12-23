@@ -19,7 +19,6 @@
     "apps/web/next-env.d.ts",
     "**/*.spec.ts",
     "apps/web/src/components/ui/**",
-    "apps/web/src/components/reui/**",
     "apps/mobile/src/components/ui/**",
     ".superpowers/**"
   ]

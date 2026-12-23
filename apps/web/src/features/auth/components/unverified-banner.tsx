@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuthStore, useMeQuery, useResendVerificationMutation } from '@repo/client';
 
 import { Text } from '@/components/design-system/text';
-import { Alert, AlertDescription, AlertTitle } from '@/components/reui/alert';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 
 /** Asks an account that has not confirmed its address to do so. */
