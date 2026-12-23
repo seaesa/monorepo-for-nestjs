@@ -72,10 +72,11 @@ api ─ queue.add(job) ─► Redis/BullMQ ─► worker processors (email, remi
 11. **Leave it smaller.** No speculative options, wrappers or abstractions. Delete what your change
     made unused. Don't reformat or "improve" code you weren't asked to touch.
 12. **Generated UI is locked.** `components/ui` (shadcn on web, React Native Reusables on mobile)
-    changes only through `pnpm --filter <app> ui:add <name>` (web also `ui:add @reui/<name>` →
-    `components/reui`; order and MCP setup in `docs/agents/conventions.md`). Customize by wrapping a primitive in
+    changes only through `pnpm --filter <app> ui:add <name>`. On web a component has one source:
+    ReUI (`components/reui`), then shadcn for what ReUI lacks (`components/ui`); a section starts
+    from a blocks.so block (`components/blocks`, ours to edit); see `docs/agents/conventions.md`. Customize by wrapping a primitive in
     `components/<purpose>/`. Screens use those primitives, never raw `<button>`/`<input>`/
-    `<label>` or `react-native` `Text`/`TextInput`. Search shadcn and ReUI before writing UI; feature
+    `<label>` or `react-native` `Text`/`TextInput`. Search the registries before writing UI; feature
     markup styles nothing itself (`repo/feature-markup`, `repo/registry-first`).
 13. **One way per job.** A new way replaces the old one in the same change, every caller moved,
     the old way banned by a lint rule. A list's filters live in the URL (`useListUrl`), never in

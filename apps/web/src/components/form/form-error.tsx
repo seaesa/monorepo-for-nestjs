@@ -1,6 +1,6 @@
 import type { FieldValues, UseFormReturn } from 'react-hook-form';
 
-import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Alert, AlertDescription } from '@/components/reui/alert';
 
 /** Errors not bound to a field (set by `setServerErrors` under `root.server`), above the fields. */
 export function FormError<T extends FieldValues>({

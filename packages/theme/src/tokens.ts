@@ -4,6 +4,7 @@
  *
  * After editing: `pnpm --filter @repo/theme build` (turbo does it before dev/build).
  * Every key becomes a Tailwind color: `primaryForeground` → `bg-primary-foreground`.
+ * For ReUI, a state's `…Foreground` is its text on its own pale tint (`success-light`), not on the solid.
  */
 
 const light = {
@@ -22,6 +23,7 @@ const light = {
   accent: 'oklch(0.97 0 0)',
   accentForeground: 'oklch(0.205 0 0)',
   destructive: 'oklch(0.577 0.245 27.325)',
+  destructiveForeground: 'oklch(0.577 0.245 27.325)',
   border: 'oklch(0.922 0 0)',
   input: 'oklch(0.922 0 0)',
   ring: 'oklch(0.708 0 0)',
@@ -39,8 +41,13 @@ const light = {
   sidebarBorder: 'oklch(0.922 0 0)',
   sidebarRing: 'oklch(0.708 0 0)',
   success: 'oklch(0.56 0.15 150)',
+  successForeground: 'oklch(0.56 0.15 150)',
   warning: 'oklch(0.6 0.15 60)',
+  warningForeground: 'oklch(0.6 0.15 60)',
   info: 'oklch(0.55 0.18 255)',
+  infoForeground: 'oklch(0.55 0.18 255)',
+  invert: 'oklch(0.205 0 0)',
+  invertForeground: 'oklch(0.985 0 0)',
 };
 
 export type ColorToken = keyof typeof light;
@@ -61,6 +68,7 @@ const dark: Record<ColorToken, string> = {
   accent: 'oklch(0.269 0 0)',
   accentForeground: 'oklch(0.985 0 0)',
   destructive: 'oklch(0.704 0.191 22.216)',
+  destructiveForeground: 'oklch(0.704 0.191 22.216)',
   border: 'oklch(1 0 0 / 10%)',
   input: 'oklch(1 0 0 / 15%)',
   ring: 'oklch(0.556 0 0)',
@@ -78,8 +86,13 @@ const dark: Record<ColorToken, string> = {
   sidebarBorder: 'oklch(1 0 0 / 10%)',
   sidebarRing: 'oklch(0.556 0 0)',
   success: 'oklch(0.74 0.16 150)',
+  successForeground: 'oklch(0.74 0.16 150)',
   warning: 'oklch(0.8 0.15 75)',
+  warningForeground: 'oklch(0.8 0.15 75)',
   info: 'oklch(0.72 0.14 250)',
+  infoForeground: 'oklch(0.72 0.14 250)',
+  invert: 'oklch(0.371 0 0)',
+  invertForeground: 'oklch(0.985 0 0)',
 };
 
 export const colors = { light, dark: dark as typeof light } as const;

@@ -4,12 +4,19 @@ import { useTranslation } from 'react-i18next';
 
 import type { TaskStatus } from '@repo/contracts';
 
-import { ToneBadge } from '@/components/design-system/tone-badge';
-import type { Tone } from '@/lib/tone';
+import { Badge, type BadgeProps } from '@/components/reui/badge';
 
-const TONES: Record<TaskStatus, Tone> = { TODO: 'neutral', IN_PROGRESS: 'info', DONE: 'success' };
+const VARIANTS = {
+  TODO: 'secondary',
+  IN_PROGRESS: 'info-light',
+  DONE: 'success-light',
+} as const satisfies Record<TaskStatus, BadgeProps['variant']>;
 
 export function TaskStatusBadge({ status }: { status: TaskStatus }) {
   const { t } = useTranslation('tasks');
-  return <ToneBadge tone={TONES[status]}>{t(`statuses.${status}`)}</ToneBadge>;
+  return (
+    <Badge variant={VARIANTS[status]} radius="full">
+      {t(`statuses.${status}`)}
+    </Badge>
+  );
 }
