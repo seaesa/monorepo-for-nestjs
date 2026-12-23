@@ -1,3 +1,5 @@
+const FIFTY_MEBIBYTES = 52_428_800;
+
 /**
  * Business limits shared by the API (validation, storage) and the apps (input `maxLength`, copy).
  * Change a value here and every schema and form follows.
@@ -9,6 +11,7 @@ export const limits = {
   taskTitle: { max: 200 },
   taskDescription: { max: 2000 },
   search: { max: 100 },
+  file: { name: 255, bytes: FIFTY_MEBIBYTES },
   /** Days of history in the task statistics: this week and the one before it. */
   statsDays: 14,
   pageSize: { default: 20, max: 100 },

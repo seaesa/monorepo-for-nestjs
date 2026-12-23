@@ -26,6 +26,7 @@
       "env": [
         "DATABASE_URL",
         "REDIS_URL",
+        "STORAGE_*",
         "JWT_*",
         "PORT",
         "LOG_LEVEL",

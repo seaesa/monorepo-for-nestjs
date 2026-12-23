@@ -36,6 +36,15 @@ const envSchema = z.object({
   DATABASE_POOL_SIZE: z.coerce.number().int().positive().default(10),
   REDIS_URL: z.url(),
 
+  /** S3-compatible bucket for uploaded files; created on first use when it is missing. */
+  STORAGE_ENDPOINT_URL: z.url(),
+  /** Address browsers and phones use for the same store, when it differs from the API's (containers). */
+  STORAGE_PUBLIC_URL: z.url().optional(),
+  STORAGE_REGION: z.string().default('us-east-1'),
+  STORAGE_ACCESS_KEY: z.string().min(1),
+  STORAGE_SECRET_KEY: z.string().min(1),
+  STORAGE_BUCKET: z.string().min(1),
+
   JWT_ACCESS_SECRET: z.string().min(32),
   JWT_ACCESS_TTL: z.coerce.number().int().positive().default(900),
   JWT_REFRESH_SECRET: z.string().min(32),

@@ -17,6 +17,7 @@ import { HttpThrottlerGuard } from './infra/throttler/http-throttler.guard';
 import { RedisThrottlerStorage } from './infra/throttler/redis-throttler.storage';
 import { AuthModule } from './modules/auth/auth.module';
 import { DevicesModule } from './modules/devices/devices.module';
+import { FilesModule } from './modules/files/files.module';
 import { HealthModule } from './modules/health/health.module';
 import { TasksModule } from './modules/tasks/tasks.module';
 
@@ -37,6 +38,7 @@ import { TasksModule } from './modules/tasks/tasks.module';
     AuthModule,
     TasksModule,
     DevicesModule,
+    FilesModule,
   ],
   providers: [
     AuthGuard,

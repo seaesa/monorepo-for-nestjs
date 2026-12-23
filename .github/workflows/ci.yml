@@ -51,7 +51,7 @@ jobs:
           uvx diff-cover apps/*/coverage/cobertura-coverage.xml packages/*/coverage/cobertura-coverage.xml
           --compare-branch="origin/$BASE_REF" --fail-under=80
 
-  # API end-to-end tests against real Postgres + Redis (contract, auth, realtime).
+  # API end-to-end tests against real Postgres + Redis + S3 (contract, auth, realtime).
   e2e:
     runs-on: ubuntu-latest
     services:
@@ -69,10 +69,22 @@ jobs:
         ports: ['6380:6379']
         options: >-
           --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 3s --health-retries 10
+      rustfs:
+        image: rustfs/rustfs:1.0.7
+        env:
+          RUSTFS_ACCESS_KEY: devaccess
+          RUSTFS_SECRET_KEY: devaccess
+        ports: ['9016:9000']
+        options: >-
+          --health-cmd "curl -fsS http://127.0.0.1:9000/health/ready" --health-interval 5s --health-timeout 3s --health-retries 20
     env:
       NODE_ENV: test
       DATABASE_URL: postgresql://app:app@localhost:5433/app?schema=public
       REDIS_URL: redis://localhost:6380
+      STORAGE_ENDPOINT_URL: http://localhost:9016
+      STORAGE_ACCESS_KEY: devaccess
+      STORAGE_SECRET_KEY: devaccess
+      STORAGE_BUCKET: app
       JWT_ACCESS_SECRET: ci-access-secret-ci-access-secret-0000
       JWT_REFRESH_SECRET: ci-refresh-secret-ci-refresh-secret-000
     steps:
@@ -106,9 +118,21 @@ jobs:
         ports: ['6380:6379']
         options: >-
           --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 3s --health-retries 10
+      rustfs:
+        image: rustfs/rustfs:1.0.7
+        env:
+          RUSTFS_ACCESS_KEY: devaccess
+          RUSTFS_SECRET_KEY: devaccess
+        ports: ['9016:9000']
+        options: >-
+          --health-cmd "curl -fsS http://127.0.0.1:9000/health/ready" --health-interval 5s --health-timeout 3s --health-retries 20
     env:
       DATABASE_URL: postgresql://app:app@localhost:5433/app?schema=public
       REDIS_URL: redis://localhost:6380
+      STORAGE_ENDPOINT_URL: http://localhost:9016
+      STORAGE_ACCESS_KEY: devaccess
+      STORAGE_SECRET_KEY: devaccess
+      STORAGE_BUCKET: app
       JWT_ACCESS_SECRET: ci-access-secret-ci-access-secret-0000
       JWT_REFRESH_SECRET: ci-refresh-secret-ci-refresh-secret-000
       NEXT_PUBLIC_API_URL: http://localhost:3000

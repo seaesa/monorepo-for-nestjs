@@ -1,5 +1,6 @@
 import { authRoutes } from './modules/auth';
 import { devicesRoutes } from './modules/devices';
+import { filesRoutes } from './modules/files';
 import { healthRoutes } from './modules/health';
 import { tasksRoutes } from './modules/tasks';
 
@@ -12,6 +13,7 @@ export * from './socket';
 export * from './validation';
 export * from './modules/auth';
 export * from './modules/devices';
+export * from './modules/files';
 export * from './modules/health';
 export * from './modules/tasks';
 
@@ -19,6 +21,7 @@ export * from './modules/tasks';
 export const contract = {
   auth: authRoutes,
   devices: devicesRoutes,
+  files: filesRoutes,
   health: healthRoutes,
   tasks: tasksRoutes,
 };

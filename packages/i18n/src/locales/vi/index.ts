@@ -46,6 +46,8 @@ export const vi: Dictionary<typeof en> = {
     AUTH_VERIFICATION_TOKEN_INVALID: 'Liên kết xác thực không hợp lệ hoặc đã hết hạn.',
     AUTH_SESSION_NOT_FOUND: 'Phiên này không còn tồn tại.',
     TASK_NOT_FOUND: 'Công việc này không còn tồn tại.',
+    FILE_NOT_FOUND: 'Tệp này không còn tồn tại.',
+    FILE_NOT_UPLOADED: 'Tệp chưa được tải lên xong. Vui lòng thử lại.',
   },
   validation: {
     required: 'Trường này là bắt buộc.',

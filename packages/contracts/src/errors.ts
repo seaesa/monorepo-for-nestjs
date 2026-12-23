@@ -32,6 +32,9 @@ export const ErrorCode = {
   AUTH_SESSION_NOT_FOUND: 'AUTH_SESSION_NOT_FOUND',
   // tasks
   TASK_NOT_FOUND: 'TASK_NOT_FOUND',
+  // files
+  FILE_NOT_FOUND: 'FILE_NOT_FOUND',
+  FILE_NOT_UPLOADED: 'FILE_NOT_UPLOADED',
 } as const;
 
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];
@@ -57,6 +60,8 @@ export const errorStatus: Record<ErrorCode, number> = {
   AUTH_VERIFICATION_TOKEN_INVALID: 400,
   AUTH_SESSION_NOT_FOUND: 404,
   TASK_NOT_FOUND: 404,
+  FILE_NOT_FOUND: 404,
+  FILE_NOT_UPLOADED: 409,
 };
 
 /**

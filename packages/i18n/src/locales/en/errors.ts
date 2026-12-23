@@ -20,4 +20,6 @@ export const errors = {
   AUTH_VERIFICATION_TOKEN_INVALID: 'This verification link is invalid or has expired.',
   AUTH_SESSION_NOT_FOUND: 'That session no longer exists.',
   TASK_NOT_FOUND: 'This task no longer exists.',
+  FILE_NOT_FOUND: 'This file no longer exists.',
+  FILE_NOT_UPLOADED: 'The file did not finish uploading. Please try again.',
 } as const satisfies Record<ErrorCode, string>;

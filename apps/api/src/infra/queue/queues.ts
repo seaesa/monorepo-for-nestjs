@@ -4,6 +4,7 @@ import type { Locale } from '@repo/contracts';
 export const QueueName = {
   MAIL: 'mail',
   REMINDERS: 'reminders',
+  FILES: 'files',
 } as const;
 
 export const MailJob = {
@@ -27,6 +28,10 @@ export interface MailJobData {
 
 export const ReminderJob = {
   TASK_DUE: 'task-due',
+} as const;
+
+export const FilesJob = {
+  REMOVE_UNUSED: 'remove-unused',
 } as const;
 
 export interface ReminderJobData {

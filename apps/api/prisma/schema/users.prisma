@@ -23,6 +23,7 @@ model User {
   updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
   tasks           Task[]
   devices         Device[]
+  files           StoredFile[]
 
   @@map("users")
 }

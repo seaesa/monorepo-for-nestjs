@@ -13,6 +13,7 @@ import { PushModule } from './push/push.module';
 import { QueueModule } from './queue/queue.module';
 import { RealtimeModule } from './realtime/realtime.module';
 import { RedisModule } from './redis/redis.module';
+import { StorageModule } from './storage/storage.module';
 
 /** Cross-cutting infrastructure shared by the API and the worker process. */
 @Module({
@@ -27,6 +28,7 @@ import { RedisModule } from './redis/redis.module';
     RealtimeModule,
     PushModule,
     MailerModule,
+    StorageModule,
   ],
 })
 export class InfraModule {}

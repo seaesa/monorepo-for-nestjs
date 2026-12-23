@@ -125,7 +125,7 @@ Answer these in order; the first "yes" is the home. Details and examples:
 
 ```bash
 pnpm install                 # also generates the Prisma client
-pnpm infra:up                # Postgres :5433 + Redis :6380 (docker compose)
+pnpm infra:up                # Postgres :5433, Redis :6380, S3 :9016 (docker compose)
 pnpm db:migrate              # apply/create migrations (dev)
 pnpm dev                     # contracts/i18n watch, api, web, mobile
 pnpm --filter api dev:worker # the worker (run `pnpm --filter api build` first)

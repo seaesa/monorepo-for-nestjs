@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Fuzz the API from its OpenAPI document (config: schemathesis.toml).
-# Needs Postgres and Redis with migrations applied (`pnpm infra:up && pnpm --filter api db:deploy`)
+# Needs Postgres, Redis and S3 with migrations applied (`pnpm infra:up && pnpm --filter api db:deploy`)
 # and a build (`pnpm --filter api build`).
 set -euo pipefail
 cd "$(dirname "$0")/.."

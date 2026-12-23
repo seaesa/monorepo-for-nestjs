@@ -7,6 +7,7 @@ const { existsSync, readdirSync } = require('node:fs');
 const MODULE_DEPS = {
   auth: ['devices', 'mail', 'users'],
   devices: [],
+  files: [],
   health: [],
   mail: [],
   tasks: ['users'],

@@ -38,5 +38,6 @@ export { formatCoordinates } from './geo/geo';
 // features
 export * from './features/auth/auth.forms';
 export * from './features/auth/auth.queries';
+export * from './features/files/files.queries';
 export * from './features/tasks/tasks.queries';
 export * from './features/devices/devices.api';

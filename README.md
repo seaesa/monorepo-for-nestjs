@@ -41,7 +41,7 @@ api ── BullMQ ──► worker.ts
 
 ```bash
 pnpm install          # also runs `prisma generate` before api tasks
-pnpm infra:up         # Postgres :5433, Redis :6380
+pnpm infra:up         # Postgres :5433, Redis :6380, S3 (RustFS) :9016
 pnpm db:migrate       # apply migrations
 pnpm dev              # contracts watch + api + web + mobile
 ```
@@ -59,7 +59,7 @@ pnpm --filter api dev:worker         # the BullMQ worker (build first)
 pnpm check
 pnpm lint:dead                       # knip: unused files, exports and dependencies
 pnpm test:e2e                        # api e2e against the docker infra
-pnpm infra:down                      # stop Postgres + Redis
+pnpm infra:down                      # stop the infrastructure
 ```
 
 ## Environment
@@ -80,6 +80,12 @@ Each app has a checked-in `.env.example`. Copy it to `.env` and fill in the secr
 | `DATABASE_URL`               | —                            | Postgres connection string                          |
 | `DATABASE_POOL_SIZE`         | `10`                         | Prisma/pg pool size per instance                    |
 | `REDIS_URL`                  | —                            | Sessions, throttling, queues, socket adapter        |
+| `STORAGE_ENDPOINT_URL`       | —                            | S3-compatible store for uploaded files              |
+| `STORAGE_PUBLIC_URL`         | the endpoint                 | Address clients reach the store at, if different    |
+| `STORAGE_ACCESS_KEY`         | —                            | May create the bucket and set its CORS              |
+| `STORAGE_SECRET_KEY`         | —                            |                                                     |
+| `STORAGE_BUCKET`             | —                            | Created on first use when it is missing             |
+| `STORAGE_REGION`             | `us-east-1`                  |                                                     |
 | `JWT_ACCESS_SECRET`          | —                            | Min 32 chars                                        |
 | `JWT_ACCESS_TTL`             | `900`                        | Seconds                                             |
 | `JWT_REFRESH_SECRET`         | —                            | Min 32 chars                                        |

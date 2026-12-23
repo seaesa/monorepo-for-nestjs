@@ -369,6 +369,34 @@ describe('API (e2e)', () => {
     await http().get(path).set('authorization', owner).expect(404);
   });
 
+  it('stores a file by signed link, once and at its declared size, private to its owner', async () => {
+    const signedIn = { Authorization: auth() };
+    const input = { name: "Hợp đồng (1)'.txt", contentType: 'text/plain', size: 5 };
+    const { id, uploadUrl, headers } = (
+      await http().post('/files').set(signedIn).send(input).expect(201)
+    ).body;
+    const put = async (body: string) =>
+      (await fetch(uploadUrl, { method: 'PUT', headers, body })).status;
+
+    const early = await http().post(`/files/${id}/confirm`).set(signedIn).expect(409);
+    expect(early.body.code).toBe(ErrorCode.FILE_NOT_UPLOADED);
+    expect(await put('too long')).toBe(403);
+    expect(await put('hello')).toBe(200);
+    expect(await put('HELLO')).toBe(412);
+    const confirmed = await http().post(`/files/${id}/confirm`).set(signedIn).expect(200);
+    expect(confirmed.body).toMatchObject({ id, ...input });
+
+    const { url } = (await http().get(`/files/${id}/download`).set(signedIn).expect(200)).body;
+    const download = await fetch(url);
+    expect(await download.text()).toBe('hello');
+    expect(download.headers.get('content-disposition')).toBe(
+      "attachment; filename*=UTF-8''H%E1%BB%A3p%20%C4%91%E1%BB%93ng%20%281%29%27.txt",
+    );
+
+    await http().delete(`/files/${id}`).set(signedIn).expect(200);
+    await http().get(`/files/${id}/download`).set(signedIn).expect(404);
+  });
+
   it('registers a push token once per device and removes it on sign-out', async () => {
     const user = await signUp('devices');
     const body = { token: `ExponentPushToken[e2e-${Date.now()}]`, platform: 'ios' };

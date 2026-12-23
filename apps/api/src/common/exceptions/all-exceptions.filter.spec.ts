@@ -53,6 +53,14 @@ describe('AllExceptionsFilter', () => {
     expect(run(new NotFoundException()).body.code).toBe(ErrorCode.NOT_FOUND);
   });
 
+  it.each([
+    // What Node throws when `localhost` has two addresses and neither answers.
+    ['refused', Object.assign(new AggregateError([]), { code: 'ECONNREFUSED' })],
+    ['timed out', Object.assign(new Error('no connection'), { name: 'TimeoutError' })],
+  ])('reports storage that %s as 503', (_name, error) => {
+    expect(run(error).status).toBe(503);
+  });
+
   it('keeps 503 as SERVICE_UNAVAILABLE so load balancers see the right status', () => {
     const { status, body } = run(new ServiceUnavailableException());
     expect(status).toBe(503);

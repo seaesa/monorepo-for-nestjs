@@ -37,11 +37,13 @@ const codeByStatus: Partial<Record<number, ErrorCode>> = {
 function isInfrastructureFailure(error: unknown): boolean {
   if (!(error instanceof Error)) return false;
   const name = error.constructor.name;
+  const code = 'code' in error ? String(error.code) : '';
   return (
+    error.name === 'TimeoutError' ||
     name === 'MaxRetriesPerRequestError' ||
     name === 'AbortError' ||
     /Connection is closed|ECONNREFUSED|ETIMEDOUT|EAI_AGAIN|Stream isn't writeable/i.test(
-      error.message,
+      `${code} ${error.message}`,
     )
   );
 }

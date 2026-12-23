@@ -1,0 +1,18 @@
+model StoredFile {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  /// Null once the owner deleted the file or their account; the row stays until the worker has
+  /// removed the bytes, so nothing is left in the bucket that no row points at.
+  ownerId     String?   @map("owner_id") @db.Uuid
+  owner       User?     @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  name        String
+  /// One of `fileTypes` in @repo/contracts.
+  contentType String    @map("content_type")
+  size        Int
+  /// Null until the client confirmed the upload.
+  uploadedAt  DateTime? @map("uploaded_at") @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([ownerId])
+  @@map("stored_files")
+}

@@ -18,6 +18,14 @@ interface Owner {
   http: () => request.Agent;
 }
 
+async function makeFile({ http, token }: Owner): Promise<string> {
+  const res = await http()
+    .post('/files')
+    .set('Authorization', `Bearer ${token}`)
+    .send({ name: 'a.txt', contentType: 'text/plain', size: 1 });
+  return res.body.id;
+}
+
 /**
  * How to make the record each kind of route id points at, as its owner. A route with an id that
  * has no entry here fails the suite, so a new resource cannot ship without this check.
@@ -30,6 +38,9 @@ const FIXTURES: Record<string, (owner: Owner) => Promise<string>> = {
       .send({ title: 'mine' });
     return res.body.id;
   },
+  '/files/:id': makeFile,
+  '/files/:id/confirm': makeFile,
+  '/files/:id/download': makeFile,
   '/auth/sessions/:id': async ({ http, token }) => {
     const res = await http().get('/auth/sessions').set('Authorization', `Bearer ${token}`);
     return res.body.items[0].id;
