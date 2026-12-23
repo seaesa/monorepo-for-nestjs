@@ -74,7 +74,7 @@ api ─ queue.add(job) ─► Redis/BullMQ ─► worker processors (email, remi
 12. **Generated UI is locked.** `components/ui` (ReUI and shadcn on web, React Native Reusables on mobile)
     changes only through `pnpm --filter <app> ui:add <name>`. On web a component has one source:
     ReUI, then shadcn for what ReUI lacks (`ui:add` picks it); blocks.so,
-    ReUI examples and shadcn blocks are read before building by hand, never installed; see
+    shadcn.io, ReUI examples and shadcn blocks are read before building by hand, never installed; see
     `docs/agents/conventions.md`. Customize by wrapping a primitive in `components/<purpose>/`. Screens use those primitives, never raw `<button>`/`<input>`/
     `<label>` or `react-native` `Text`/`TextInput`. Search the registries before writing UI; feature
     markup styles nothing itself (`repo/feature-markup`, `repo/registry-first`).
