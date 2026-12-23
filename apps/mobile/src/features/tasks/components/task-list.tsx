@@ -17,7 +17,7 @@ function TaskRow({ task }: { task: Task }) {
   const { t } = useTranslation('tasks');
   return (
     <Link href={routes.task(task.id)} asChild>
-      <Pressable className="border-border active:bg-accent gap-1 border-b px-6 py-3">
+      <Pressable className="gap-1 border-b border-border px-6 py-3 active:bg-accent">
         <Text tone={task.status === 'DONE' ? 'muted' : 'default'} struck={task.status === 'DONE'}>
           {task.title}
         </Text>
@@ -64,7 +64,7 @@ export function TaskList() {
 
   return (
     <FlatList
-      className="bg-background flex-1"
+      className="flex-1 bg-background"
       data={tasks}
       keyExtractor={(task) => task.id}
       renderItem={({ item }) => <TaskRow task={item} />}
