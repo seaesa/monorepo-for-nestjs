@@ -58,7 +58,6 @@ minimumReleaseAgeExclude:
   - '@scalar/schemas@0.18.1'
   - '@scalar/types@0.30.0'
   - '@scalar/validation@0.6.9'
-  - skills@1.10.1
 
 # TypeScript 7 (native) has no JS compiler API; these tools still load `typescript` in-process.
 # The root workspace has no `typescript` of its own, so lint plugins' TS peer resolves to 6 too.
@@ -79,7 +78,19 @@ overrides:
   react: 19.3.0
   react-dom: 19.3.0
   '@types/react': 19.3.0
+  # Security fixes for versions the parent package pins exactly; drop a line once the parent moves on.
+  '@prisma/config>effect': ^3.22.1
+  'prisma>mysql2': ^3.25.0
+  lodash@4.17.21: ^4.18.0
+  qs@6.15.1: ^6.16.1
 
 permissions:
   '@tanstack/react-table':
     skills: true
+
+# Accepted advisories for `pnpm audit`; reasons and expiry dates are in osv-scanner.toml.
+auditConfig:
+  ignoreGhsas:
+    - GHSA-42h4-gpjh-8xhf
+    - GHSA-67qx-9g9r-35qr
+    - GHSA-rwwr-mcmf-whxp

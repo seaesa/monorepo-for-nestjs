@@ -1,6 +1,6 @@
 /**
  * THE design tokens of the product — web and mobile both read from here.
- * Style: shadcn "maia" (neutral base). Colors are oklch, as shadcn ships them.
+ * Style: shadcn "vega" (neutral base). Colors are oklch, as shadcn ships them.
  *
  * After editing: `pnpm --filter @repo/theme build` (turbo does it before dev/build).
  * Every key becomes a Tailwind color: `primaryForeground` → `bg-primary-foreground`.
