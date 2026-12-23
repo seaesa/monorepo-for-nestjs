@@ -1,12 +1,15 @@
-import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
+import { MutationCache, QueryClient } from '@tanstack/react-query';
 
 import { ErrorCode } from '@repo/contracts';
+import { translateError } from '@repo/i18n';
 
 import { ApiError } from '../http/api-error';
+import { getAppT } from '../i18n/i18n';
 
 export interface QueryClientOptions {
-  /** Global error sink (toast). Mutations that handle errors themselves set `meta: { silent: true }`. */
-  onError?: (error: ApiError) => void;
+  /** Shows a failed action (web: toast, mobile: alert), already translated. Failed loads are not
+   * reported: the screen itself shows them, with a retry. */
+  onError?: (message: string) => void;
 }
 
 /** Lists refetch on focus at most this often; realtime events keep them fresh in between. */
@@ -26,14 +29,11 @@ const NO_RETRY = new Set<ErrorCode>([
 ]);
 
 export function createQueryClient({ onError }: QueryClientOptions = {}): QueryClient {
-  const report = (error: unknown, meta?: Record<string, unknown>) => {
-    if (error instanceof ApiError && !meta?.silent) onError?.(error);
-  };
-
   return new QueryClient({
-    queryCache: new QueryCache({ onError: (error, query) => report(error, query.meta) }),
     mutationCache: new MutationCache({
-      onError: (error, _vars, _ctx, mutation) => report(error, mutation.meta),
+      onError: (error, _variables, _onMutateResult, mutation) => {
+        if (!mutation.meta?.silent) onError?.(translateError(getAppT(), error));
+      },
     }),
     defaultOptions: {
       queries: {
@@ -49,7 +49,7 @@ export function createQueryClient({ onError }: QueryClientOptions = {}): QueryCl
 declare module '@tanstack/react-query' {
   interface Register {
     defaultError: ApiError;
-    queryMeta: { silent?: boolean };
+    /** `silent`: the caller shows the error itself (a form, on its fields) or it does not matter. */
     mutationMeta: { silent?: boolean };
   }
 }

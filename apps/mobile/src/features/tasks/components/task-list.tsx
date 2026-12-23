@@ -52,7 +52,7 @@ function TaskListEmpty({ isPending, isError, isFiltered, onRetry }: TaskListEmpt
   }
   return (
     <Text tone="muted" className="m-6 self-center">
-      {t(isFiltered ? 'noMatch' : 'empty')}
+      {t(isFiltered ? 'noMatch.title' : 'empty.title')}
     </Text>
   );
 }

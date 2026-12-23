@@ -6,6 +6,7 @@ import {
   useMutation,
   useQuery,
   useQueryClient,
+  type InfiniteData,
   type QueryClient,
 } from '@tanstack/react-query';
 import { useDebounce } from 'ahooks';
@@ -15,6 +16,7 @@ import {
   limits,
   type CreateTaskInput,
   type ListTasksQuery,
+  type RouteResponse,
   type TaskChangedEvent,
   type TaskStatus,
   type UpdateTaskInput,
@@ -29,18 +31,10 @@ const SEARCH_DEBOUNCE_MS = 300;
 export const taskKeys = {
   all: ['tasks'] as const,
   lists: () => [...taskKeys.all, 'list'] as const,
-  list: (query: ListTasksQuery) => [...taskKeys.lists(), query] as const,
-  feed: (query: ListTasksQuery) => [...taskKeys.lists(), 'feed', query] as const,
+  feed: (query: ListTasksQuery) => [...taskKeys.lists(), query] as const,
   stats: () => [...taskKeys.all, 'stats'] as const,
   detail: (id: string) => [...taskKeys.all, 'detail', id] as const,
 };
-
-const tasksQuery = (query: ListTasksQuery = {}) =>
-  queryOptions({
-    queryKey: taskKeys.list(query),
-    queryFn: () => request(contract.tasks.list, { query }),
-    placeholderData: keepPreviousData,
-  });
 
 export const taskQuery = (id: string) =>
   queryOptions({
@@ -68,11 +62,6 @@ export interface TaskListState {
 function useTaskFilters({ status, search }: TaskListState): ListTasksQuery {
   const q = useDebounce(search, { wait: SEARCH_DEBOUNCE_MS }).trim().slice(0, limits.search.max);
   return { status, q: q || undefined };
-}
-
-/** One numbered page of tasks. */
-export function useTaskPage(state: TaskListState & { page: number }) {
-  return useQuery(tasksQuery({ ...useTaskFilters(state), page: state.page }));
 }
 
 /** Tasks as one growing list, for infinite scroll. */
@@ -110,11 +99,33 @@ export function useCreateTaskMutation() {
   });
 }
 
+type TaskFeed = InfiniteData<RouteResponse<typeof contract.tasks.list>>;
+
+const withStatus = (feed: TaskFeed | undefined, id: string, status: TaskStatus) =>
+  feed && {
+    ...feed,
+    pages: feed.pages.map((page) => ({
+      ...page,
+      items: page.items.map((task) => (task.id === id ? { ...task, status } : task)),
+    })),
+  };
+
+/** Updates a task. A new status shows in the lists at once and goes back if the server refuses. */
 export function useUpdateTaskMutation(id: string) {
   const queryClient = useQueryClient();
+  const lists = { queryKey: taskKeys.lists() };
   return useMutation({
-    meta: { silent: true },
     mutationFn: (body: UpdateTaskInput) => request(contract.tasks.update, { params: { id }, body }),
+    onMutate: async ({ status }) => {
+      if (!status) return [];
+      await queryClient.cancelQueries(lists);
+      const previous = queryClient.getQueriesData<TaskFeed>(lists);
+      queryClient.setQueriesData<TaskFeed>(lists, (feed) => withStatus(feed, id, status));
+      return previous;
+    },
+    onError: (_error, _body, previous) => {
+      for (const [key, feed] of previous ?? []) queryClient.setQueryData(key, feed);
+    },
     onSuccess: (task) => {
       queryClient.setQueryData(taskKeys.detail(id), task);
       return refreshTasks(queryClient);

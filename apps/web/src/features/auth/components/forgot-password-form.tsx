@@ -2,46 +2,57 @@
 
 import { useTranslation } from 'react-i18next';
 
-import { setServerErrors, useForgotPasswordMutation, useZodForm } from '@repo/client';
-import { forgotPasswordSchema } from '@repo/contracts';
+import { useForgotPasswordForm } from '@repo/client';
 
+import { TextLink } from '@/components/design-system/text-link';
+import { FormCard } from '@/components/form/form-card';
 import { FormError } from '@/components/form/form-error';
+import { FormNotice } from '@/components/form/form-notice';
+import { SubmitButton } from '@/components/form/submit-button';
 import { TextField } from '@/components/form/text-field';
-import { Button } from '@/components/ui/button';
-import { FieldDescription, FieldGroup } from '@/components/ui/field';
-
-import { AuthCard } from './auth-card';
+import { FieldGroup } from '@/components/ui/field';
+import { routes } from '@/lib/routes';
 
 export function ForgotPasswordForm() {
   const { t } = useTranslation('auth');
-  const form = useZodForm(forgotPasswordSchema, { defaultValues: { email: '' } });
-  const forgot = useForgotPasswordMutation();
+  const { form, onSubmit, isPending, sentTo } = useForgotPasswordForm();
 
-  const onSubmit = form.handleSubmit((values) =>
-    forgot.mutate(values, { onError: (error) => setServerErrors(form, error) }),
-  );
+  if (sentTo) {
+    return (
+      <FormNotice
+        title={t('forgot.sentTitle')}
+        description={t('forgot.sentDescription', { email: sentTo })}
+        actionLabel={t('forgot.backToLogin')}
+        href={routes.login()}
+        variant="outline"
+      />
+    );
+  }
 
   return (
-    <AuthCard title={t('forgot.title')}>
-      {forgot.isSuccess ? (
-        <FieldDescription>{t('forgot.sent')}</FieldDescription>
-      ) : (
-        <form onSubmit={onSubmit} noValidate>
-          <FieldGroup>
-            <TextField
-              form={form}
-              name="email"
-              label={t('fields.email')}
-              type="email"
-              autoComplete="email"
-            />
-            <FormError form={form} />
-            <Button type="submit" disabled={forgot.isPending}>
-              {t('forgot.submit')}
-            </Button>
-          </FieldGroup>
-        </form>
-      )}
-    </AuthCard>
+    <FormCard title={t('forgot.title')} description={t('forgot.description')}>
+      <form onSubmit={onSubmit} noValidate>
+        <FieldGroup>
+          <FormError form={form} />
+          <TextField
+            form={form}
+            name="email"
+            label={t('fields.email')}
+            type="email"
+            autoComplete="email"
+          />
+          <SubmitButton
+            isPending={isPending}
+            label={t('forgot.submit')}
+            pendingLabel={t('forgot.submitting')}
+          />
+          <div className="text-center">
+            <TextLink href={routes.login()} size="sm" tone="muted">
+              {t('forgot.backToLogin')}
+            </TextLink>
+          </div>
+        </FieldGroup>
+      </form>
+    </FormCard>
   );
 }

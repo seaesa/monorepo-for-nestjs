@@ -29,13 +29,16 @@ src/
   storage (`loadPreferences`), error toast (`createQueryClient({ onError })`).
 - **All HTTP through `request(contract.x.y, { params, body, query })`.** Types come from the route.
 - **Auth modes:** `{ mode: 'cookie' }` (web, httpOnly cookies, `withCredentials`) or
-  `{ mode: 'bearer', tokenStorage }` (mobile). Token refresh is automatic and single-flight; on
-  failure `endSession()` runs and `onSessionExpired` is called.
-- **Session status** is `unknown → signedIn | signedOut`. Wait for `unknown` to resolve before
-  redirecting (`restoreSession()` at startup).
+  `{ mode: 'bearer', tokenStorage }` (mobile). Token refresh is automatic and single-flight;
+  when the server refuses it the user is signed out and `onSessionExpired` is called. A server that is
+  down or answers 5xx never signs anyone out.
+- **Session status** is `unknown → signedIn | signedOut | unreachable`. Wait for `unknown` to resolve
+  before redirecting (`restoreSession()` at startup); `unreachable` shows a retry.
 - **Query hooks per feature** (copy `features/tasks/tasks.queries.ts`): `xKeys` factory,
   `queryOptions` builders, `useXQuery`, `useVerbXMutation` that writes the returned entity to its
   detail cache and invalidates lists, `useXRealtime()` for socket events.
+- `createQueryClient({ onError })` gets the translated text of every failed mutation (web: toast,
+  mobile: alert). Failed loads are not reported: the screen shows them with a retry.
 - Mutations used by forms set `meta: { silent: true }`; the form shows the error through
   `setServerErrors` (field errors on inputs, the rest on `errors.root.server`, all translated).
 - Preferences: `useChangeLocale()` updates the store and, when signed in, the user's server locale

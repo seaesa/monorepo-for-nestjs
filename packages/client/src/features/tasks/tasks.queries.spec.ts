@@ -4,8 +4,7 @@ import { limits } from '@repo/contracts';
 
 import * as queries from './tasks.queries';
 
-const { pageQuery, feedQuery } = vi.hoisted(() => ({
-  pageQuery: vi.fn<(options: { queryKey: unknown[] }) => unknown>(),
+const { feedQuery } = vi.hoisted(() => ({
   feedQuery:
     vi.fn<
       (options: {
@@ -18,7 +17,6 @@ const { pageQuery, feedQuery } = vi.hoisted(() => ({
 vi.mock('ahooks', () => ({ useDebounce: (value: string) => value }));
 vi.mock('@tanstack/react-query', async (importActual) => ({
   ...(await importActual<object>()),
-  useQuery: pageQuery,
   useInfiniteQuery: feedQuery,
 }));
 
@@ -26,7 +24,7 @@ beforeEach(() => {
   feedQuery.mockReturnValue({});
 });
 
-describe('useTaskPage', () => {
+describe('useTaskFeed', () => {
   it.each([
     ['trims the search', '  phone ', 'phone'],
     ['drops an empty search', '   ', undefined],
@@ -36,15 +34,13 @@ describe('useTaskPage', () => {
       'a'.repeat(limits.search.max),
     ],
   ])('%s', (_name, search, q) => {
-    queries.useTaskPage({ search, status: 'TODO', page: 2 });
+    queries.useTaskFeed({ search, status: 'TODO' });
 
-    expect(pageQuery.mock.lastCall?.[0].queryKey).toEqual(
-      queries.taskKeys.list({ q, status: 'TODO', page: 2 }),
+    expect(feedQuery.mock.lastCall?.[0].queryKey).toEqual(
+      queries.taskKeys.feed({ q, status: 'TODO' }),
     );
   });
-});
 
-describe('useTaskFeed', () => {
   it('joins the pages it has loaded', () => {
     feedQuery.mockReturnValue({ data: { pages: [{ items: [1] }, { items: [2] }] } });
 

@@ -19,12 +19,12 @@ Read the root `AGENTS.md` first. Data layer: `packages/client/AGENTS.md`. Tokens
 src/
   app/                      routes only; thin: read params, compose feature components
     (auth)/                 signed-out pages (login, register, forgot/reset password)
-    (app)/                  signed-in pages (overview, tasks, settings) in the sidebar shell
+    (app)/                  signed-in pages (overview, tasks) in the sidebar shell
     verify-email/           reachable signed in or out (email link)
   components/
     ui/                     shadcn components (generated, style base-vega); locked, never edit
     reui/                   ReUI components from the @reui registry (generated, stamped @ts-nocheck); locked, never edit
-    form/                   TextField, FormError: react-hook-form bindings for ui/
+    form/                   TextField, FormError, SubmitButton: react-hook-form bindings for ui/; FormCard, FormNotice: the card a form page sits in, and what replaces it once done
     <purpose>/              your variants of ui/ primitives (wrap, don't edit ui/)
     providers.tsx           configureClient (cookie mode), query client, i18n, theme, session
   hooks/                    app-wide hooks, one per use-*.ts file
@@ -39,14 +39,20 @@ src/
   don't call the authenticated API; data is fetched on the client through `@repo/client` hooks.
 - **Data:** only hooks from `@repo/client`. No `fetch`/axios in components, no query keys here.
 - **Forms:** `useZodForm(contractSchema)`, `<TextField form name label />`, `<FormError form />`,
-  submit with `m.mutate(values, { onError: (e) => setServerErrors(form, e) })`.
+  `<SubmitButton>`, submit with `m.mutate(values, { onError: (e) => setServerErrors(form, e) })`.
+  Auth forms take their state from `@repo/client` (`useLoginForm`…). Errors show on submit, never on
+  entering or leaving a field.
+- **Failed actions:** `createQueryClient({ onError })` in `providers.tsx` toasts every failed
+  mutation, so no screen handles it; one whose form shows the error sets `meta: { silent: true }`.
+- **Titles:** each page exports `generateMetadata` with `getServerT()` (`lib/locale.ts`).
 - **Text:** `useTranslation('<namespace>')`. The locale comes from the `locale` cookie (server
   render) and `usePreferencesStore` (client); changing it rewrites the cookie and refreshes.
 - **URL state:** filters, search and page live in search params (`/tasks?status=DONE`) through
-  `features/<f>/hooks/use-<list>-url.ts`, built on `useListUrl` (nuqs). Wrap the list in
+  `features/<f>/hooks/use-<list>-url.ts` (nuqs `useQueryStates`). Wrap the list in
   `<Suspense>`; never call `history.replaceState` by hand.
-- **Lists:** `useTaskListUrl()` → `useTaskPage(list)` → `ListStates` (loading, error with retry,
-  empty) + `ListPagination`; status tabs use `FilterTabs`.
+- **Lists:** `useTaskListUrl()` → `useTaskFeed(list)` → `ListStates` (loading, error with retry,
+  empty) + a "Load more" button; status tabs use `FilterTabs`. Pass `isLoadingError`, not `isError`:
+  a failed refresh must not take away rows already on screen.
 - **Styling generated parts:** `@shadcn/lint` lets a call site only place a `components/ui` part (layout; containers such as `CardContent` or `TableCell` also take spacing and type). A look the design repeats becomes a named `look` (and `tone`, `isSelected`…) on a wrapper in `components/design-system/` (e.g. `button.tsx` re-exporting `Button` with `look: 'inline' | 'row'`), the only folder allowed to restyle them. A runtime value reaches a class through a CSS custom property (`style={{ '--dot': color }}` with `bg-(--dot)`; typed in `src/css-properties.d.ts`). A size off the spacing scale gets a name in the `@theme` block of `styles/globals.css` (`--spacing-viewer: 75vh` → `h-viewer`), never `h-[75vh]`. No raw colours, inline styles or dynamic class strings.
 - **Markup in features and routes:** search the registries first (`pnpm exec shadcn search @shadcn @reui -q <what>`); add what exists (`ui:add`), then compose. Plain `div`/`span`/`section`/`Link` take layout classes only (`repo/feature-markup`); text is `<Text as size tone weight>` and inline links `<TextLink>` from `components/design-system/`; no `<p>`/`<h1>`…`<h6>`. A file named like a registry item is refused (`repo/registry-first`). Details: `docs/agents/conventions.md`.
 - **Browser tests:** `apps/web/e2e` (Playwright): `pnpm --filter web test:browser` with the API and web running (`API_URL`, `WEB_URL`; `PW_CHANNEL=chrome` uses the installed Chrome). A new page → `pages.e2e-spec.ts`; a new list filter → a round-trip test like `task-list.e2e-spec.ts`.
@@ -54,9 +60,8 @@ src/
 - **Signed-in pages:** the `(app)` layout is the shadcn sidebar with `components/app-sidebar.tsx`; a new page gets its line there. A page is `<PageHeader>` (bar with the title and main actions) then `<PageBody>`, full width; content sits in cards.
 - **Figures and states:** a number is never bare text in a plain card. Every figure is a `<StatCard>` (label, value, icon, a note on what it compares with; `badge` or `Progress` when the data has it), one per screen `isFeatured`. Every status is a `<ToneBadge>` and every change a `<TrendBadge>`; a tone means the same everywhere (`src/lib/tone.ts`). A daily series is a `<WeekChart>`. Show only figures the API really has.
 - **Tables:** a screen with columns uses the kit in `components/design-system/data-table/`:
-  `useDataTable({ id, columns, data })` (`hooks/use-data-table.ts`) → `<PagedTable>` for a
-  page-numbered API list (`useXPage(list)` + `ListPagination`), `<DataTable>` when every row is
-  loaded (`sorting: 'rows'`). Columns are `DataColumn`s (`lib/data-table.ts`) with
+  `useDataTable({ id, columns, data })` (`hooks/use-data-table.ts`) → `<DataTable>`
+  with "Load more" in `footer`; `sorting: 'rows'` only when every row is loaded. Columns are `DataColumn`s (`lib/data-table.ts`) with
   `label: (t) => t('tasks:fields.title')`; hidden columns are saved per table `id` in the
   preferences store. Never hand-build a `<Table>` for a list. Example:
   `features/tasks/components/task-list.tsx`.
@@ -70,7 +75,7 @@ src/
   `components/design-system/`.
   Base UI is strict about context (e.g. `Menu.GroupLabel` inside `Menu.Group`). Use token classes
   (`bg-background`, `text-muted-foreground`); never raw colors or new tokens here.
-- **Theme:** `next-themes` (`ThemeProvider`); the shared preferences `theme` is used by mobile.
+- **Theme and language:** `PreferencesMenuItems` in the user menu and, signed out, in `SettingsButton`. `next-themes` (`ThemeProvider`) holds the theme; the shared preferences `theme` is used by mobile.
 - **Paths:** every link and redirect takes its path from `routes` in `src/lib/routes.ts`
   (`href={routes.tasks()}`); a path written as a string is an ast-grep error
   (`app-route-from-map`). Renaming a page = rename its folder + the entry in `routes.ts`. A page

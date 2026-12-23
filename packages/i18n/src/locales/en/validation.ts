@@ -5,6 +5,7 @@ export const validation = {
   required: 'This field is required.',
   password_letter: 'Must contain a letter.',
   password_digit: 'Must contain a number.',
+  password_mismatch: 'The passwords do not match.',
   invalid: 'This value is invalid.',
   invalid_type: 'This value is invalid.',
   invalid_value: 'Choose one of the allowed values.',

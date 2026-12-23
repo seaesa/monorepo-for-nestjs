@@ -19,7 +19,7 @@ export function TasksView() {
         <Suspense>
           <TaskList />
         </Suspense>
-      </PageBody>{' '}
+      </PageBody>
     </>
   );
 }

@@ -1,10 +1,18 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { ErrorCode } from '@repo/contracts';
+import { resources } from '@repo/i18n';
 
 import { ApiError } from '../http/api-error';
+import { createAppI18n } from '../i18n/i18n';
 
 import { createQueryClient } from './query-client';
+
+const networkError = new ApiError({
+  statusCode: 0,
+  code: ErrorCode.NETWORK_ERROR,
+  message: 'down',
+});
 
 type RetryFn = (failureCount: number, error: unknown) => boolean;
 
@@ -54,5 +62,22 @@ describe('createQueryClient', () => {
   it('keeps cached data warm for 30 seconds', () => {
     const client = createQueryClient();
     expect(client.getDefaultOptions().queries?.staleTime).toBe(30_000);
+  });
+
+  it("reports a failed action in the user's words, unless its caller shows it", async () => {
+    createAppI18n('en');
+    const onError = vi.fn<(message: string) => void>();
+    const client = createQueryClient({ onError });
+    const fail = (meta?: { silent: boolean }) =>
+      client
+        .getMutationCache()
+        .build(client, { meta, mutationFn: () => Promise.reject(networkError) })
+        .execute(null)
+        .catch(() => null);
+
+    await fail({ silent: true });
+    expect(onError).not.toHaveBeenCalled();
+    await fail();
+    expect(onError.mock.calls).toEqual([[resources.en.errors.NETWORK_ERROR]]);
   });
 });

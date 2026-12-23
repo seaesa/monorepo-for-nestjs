@@ -15,5 +15,4 @@ export const routes = {
   forgotPassword: () => '/forgot-password' as const,
   overview: () => '/overview' as const,
   tasks: () => '/tasks' as const,
-  settings: () => '/settings' as const,
 };

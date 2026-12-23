@@ -3,8 +3,7 @@
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
-
-import { Text } from './text';
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
 
 interface ListStatesProps {
   isPending: boolean;
@@ -15,6 +14,7 @@ interface ListStatesProps {
   skeleton: React.ReactNode;
   errorTitle: string;
   emptyTitle: string;
+  emptyDescription?: string;
   children: React.ReactNode;
 }
 
@@ -28,29 +28,31 @@ export function ListStates({
   skeleton,
   errorTitle,
   emptyTitle,
+  emptyDescription,
   children,
 }: ListStatesProps) {
   const { t } = useTranslation();
   if (isPending) return skeleton;
   if (isError) {
     return (
-      <div className="flex flex-col items-center gap-3 py-8">
-        <Text size="sm" tone="muted">
-          {errorTitle}
-        </Text>
-        <Button variant="outline" onClick={onRetry}>
-          {t('actions.retry')}
-        </Button>
-      </div>
+      <Empty>
+        <EmptyHeader>
+          <EmptyTitle>{errorTitle}</EmptyTitle>
+          <Button variant="outline" onClick={onRetry}>
+            {t('actions.retry')}
+          </Button>
+        </EmptyHeader>
+      </Empty>
     );
   }
   if (isEmpty) {
     return (
-      <div className="py-8 text-center">
-        <Text size="sm" tone="muted">
-          {emptyTitle}
-        </Text>
-      </div>
+      <Empty className="border">
+        <EmptyHeader>
+          <EmptyTitle>{emptyTitle}</EmptyTitle>
+          {emptyDescription ? <EmptyDescription>{emptyDescription}</EmptyDescription> : null}
+        </EmptyHeader>
+      </Empty>
     );
   }
   return children;

@@ -1,5 +1,6 @@
 import { type AuthSession, contract } from '@repo/contracts';
 
+import { toApiError } from '../http/api-error';
 import { getClientConfig, request } from '../http/client';
 import { useAuthStore } from '../stores/auth-store';
 
@@ -16,7 +17,10 @@ export async function endSession(): Promise<void> {
   useAuthStore.getState().signOut();
 }
 
-/** Resolves `status` from `unknown` at start-up by asking the API who we are. */
+/**
+ * Resolves `status` from `unknown` at start-up by asking the API who we are. A server that cannot
+ * answer leaves it `unreachable`: the session may well be alive, so the app offers a retry.
+ */
 export async function restoreSession(): Promise<void> {
   const { auth } = getClientConfig();
   if (auth.mode === 'bearer' && !(await tokenStorage.load(auth.tokenStorage))) {
@@ -25,8 +29,9 @@ export async function restoreSession(): Promise<void> {
   }
   try {
     useAuthStore.getState().signIn(await request(contract.auth.me));
-  } catch {
-    await endSession();
+  } catch (error) {
+    if (toApiError(error).isTransient) useAuthStore.setState({ status: 'unreachable' });
+    else await endSession();
   }
 }
 

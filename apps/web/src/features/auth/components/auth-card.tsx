@@ -1,28 +1,18 @@
-import { Text } from '@/components/design-system/text';
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+'use client';
 
-export function AuthCard({
-  title,
-  footer,
-  children,
-}: {
-  title: string;
-  footer?: React.ReactNode;
-  children: React.ReactNode;
-}) {
+import { useTranslation } from 'react-i18next';
+
+import { FormCard } from '@/components/form/form-card';
+
+import { LoginForm } from './login-form';
+import { RegisterForm } from './register-form';
+
+/** Card wrapper so auth pages (server components) stay free of client-only i18n hooks. */
+export function AuthCard({ variant }: { variant: 'login' | 'register' }) {
+  const { t } = useTranslation('auth');
   return (
-    <Card className="w-full max-w-sm">
-      <CardHeader>
-        <CardTitle>{title}</CardTitle>
-      </CardHeader>
-      <CardContent>{children}</CardContent>
-      {footer && (
-        <CardFooter>
-          <Text size="sm" as="span" tone="muted">
-            {footer}
-          </Text>
-        </CardFooter>
-      )}
-    </Card>
+    <FormCard title={t(`${variant}.title`)} description={t(`${variant}.description`)}>
+      {variant === 'login' ? <LoginForm /> : <RegisterForm />}
+    </FormCard>
   );
 }

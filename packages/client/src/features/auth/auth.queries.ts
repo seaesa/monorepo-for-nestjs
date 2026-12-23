@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import {
   contract,
+  type AuthSession,
   type ForgotPasswordInput,
   type Locale,
   type LoginInput,
@@ -41,21 +42,32 @@ const withLocale = <T extends object>(body: T): T & { locale: Locale } => ({
   locale: usePreferencesStore.getState().locale,
 });
 
+/** Starts the session on an empty cache: an expired one may have left another user's data. */
+function useSignIn() {
+  const queryClient = useQueryClient();
+  return (session: AuthSession) => {
+    queryClient.removeQueries();
+    return startSession(session);
+  };
+}
+
 /** Form-bound mutations are `silent`: the form shows the error instead of a global toast. */
 export function useLoginMutation() {
+  const signIn = useSignIn();
   return useMutation({
     meta: { silent: true },
     mutationFn: (body: LoginInput) => request(contract.auth.login, { body: withLocale(body) }),
-    onSuccess: startSession,
+    onSuccess: signIn,
   });
 }
 
 export function useRegisterMutation() {
+  const signIn = useSignIn();
   return useMutation({
     meta: { silent: true },
     mutationFn: (body: RegisterInput) =>
       request(contract.auth.register, { body: withLocale(body) }),
-    onSuccess: startSession,
+    onSuccess: signIn,
   });
 }
 
@@ -117,7 +129,6 @@ export function useSessionsQuery() {
 export function useRevokeSessionMutation() {
   const queryClient = useQueryClient();
   return useMutation({
-    meta: { silent: true },
     mutationFn: (id: string) => request(contract.auth.revokeSession, { params: { id } }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: authKeys.sessions }),
   });
@@ -158,7 +169,6 @@ export function useVerifyEmailMutation() {
 
 export function useResendVerificationMutation() {
   return useMutation({
-    meta: { silent: true },
     mutationFn: (body: ForgotPasswordInput) => request(contract.auth.resendVerification, { body }),
   });
 }

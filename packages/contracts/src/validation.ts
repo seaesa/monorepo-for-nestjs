@@ -5,6 +5,7 @@
 export const ValidationMessage = {
   PASSWORD_LETTER: 'password_letter',
   PASSWORD_DIGIT: 'password_digit',
+  PASSWORD_MISMATCH: 'password_mismatch',
   REQUIRED: 'required',
 } as const;
 

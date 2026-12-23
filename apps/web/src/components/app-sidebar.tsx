@@ -1,6 +1,6 @@
 'use client';
 
-import { DashboardSquare01Icon, Settings01Icon, Task01Icon } from '@hugeicons/core-free-icons';
+import { DashboardSquare01Icon, Task01Icon } from '@hugeicons/core-free-icons';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
@@ -32,8 +32,7 @@ export function AppSidebar({ footer }: { footer: ReactNode }) {
       icon: DashboardSquare01Icon,
       label: t('overview.title', { ns: 'tasks' }),
     },
-    { href: routes.tasks(), icon: Task01Icon, label: t('title', { ns: 'tasks' }) },
-    { href: routes.settings(), icon: Settings01Icon, label: t('settings.title') },
+    { href: routes.tasks(), icon: Task01Icon, label: t('tab', { ns: 'tasks' }) },
   ];
   return (
     <Sidebar collapsible="icon">

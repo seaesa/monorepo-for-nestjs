@@ -1,6 +1,7 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { getLocales } from 'expo-localization';
 import { I18nextProvider } from 'react-i18next';
+import { Alert } from 'react-native';
 import { Uniwind } from 'uniwind';
 
 import {
@@ -28,7 +29,7 @@ usePreferencesStore.subscribe((state, previous) => {
 });
 
 const i18n = createAppI18n();
-const queryClient = createQueryClient();
+const queryClient = createQueryClient({ onError: (message) => Alert.alert(message) });
 
 function Realtime() {
   useRealtimeConnection();

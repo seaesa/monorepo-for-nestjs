@@ -21,6 +21,16 @@ export function TaskDetail({ id }: { id: string }) {
   const update = useUpdateTaskMutation(id);
   const remove = useDeleteTaskMutation();
 
+  if (task.isLoadingError) {
+    return (
+      <View className="items-center gap-3 p-6">
+        <Text tone="muted">{t('loadError')}</Text>
+        <Button variant="outline" onPress={() => void task.refetch()}>
+          <Text>{t('actions.retry', { ns: 'common' })}</Text>
+        </Button>
+      </View>
+    );
+  }
   if (!task.data) return <ActivityIndicator className="p-6" />;
   const { title, description, status, dueAt, location } = task.data;
 

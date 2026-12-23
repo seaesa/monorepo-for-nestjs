@@ -33,6 +33,13 @@ export function RegisterForm() {
         secureTextEntry
         autoComplete="new-password"
       />
+      <TextField
+        form={form}
+        name="confirmPassword"
+        label={t('fields.confirmPassword')}
+        secureTextEntry
+        autoComplete="new-password"
+      />
       <FormError form={form} />
       <Button disabled={isPending} onPress={() => void onSubmit()}>
         <Text>{t('register.submit')}</Text>

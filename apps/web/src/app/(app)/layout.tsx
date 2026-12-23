@@ -4,6 +4,7 @@ import { AppSidebar } from '@/components/app-sidebar';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { SessionGate } from '@/features/auth/components/session-gate';
+import { UnverifiedBanner } from '@/features/auth/components/unverified-banner';
 import { UserMenu } from '@/features/auth/components/user-menu';
 import { routes } from '@/lib/routes';
 
@@ -15,7 +16,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <TooltipProvider>
         <SidebarProvider defaultOpen={!isFolded}>
           <AppSidebar footer={<UserMenu />} />
-          <SidebarInset className="min-w-0">{children}</SidebarInset>
+          <SidebarInset className="min-w-0">
+            <UnverifiedBanner />
+            {children}
+          </SidebarInset>
         </SidebarProvider>
       </TooltipProvider>
     </SessionGate>

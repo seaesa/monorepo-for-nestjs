@@ -4,54 +4,53 @@ import { useTranslation } from 'react-i18next';
 
 import { useLoginForm } from '@repo/client';
 
+import { Text } from '@/components/design-system/text';
 import { TextLink } from '@/components/design-system/text-link';
 import { FormError } from '@/components/form/form-error';
+import { SubmitButton } from '@/components/form/submit-button';
 import { TextField } from '@/components/form/text-field';
-import { Button } from '@/components/ui/button';
 import { FieldGroup } from '@/components/ui/field';
 import { routes } from '@/lib/routes';
-
-import { AuthCard } from './auth-card';
 
 export function LoginForm() {
   const { t } = useTranslation('auth');
   const { form, onSubmit, isPending } = useLoginForm();
 
   return (
-    <AuthCard
-      title={t('login.title')}
-      footer={
-        <>
-          {t('login.noAccount')}&nbsp;
-          <TextLink href={routes.register()}>{t('register.submit')}</TextLink>
-        </>
-      }
-    >
-      <form onSubmit={onSubmit} noValidate>
-        <FieldGroup>
-          <TextField
-            form={form}
-            name="email"
-            label={t('fields.email')}
-            type="email"
-            autoComplete="email"
-          />
-          <TextField
-            form={form}
-            name="password"
-            label={t('fields.password')}
-            type="password"
-            autoComplete="current-password"
-          />
-          <FormError form={form} />
-          <Button type="submit" disabled={isPending}>
-            {t('login.submit')}
-          </Button>
+    <form onSubmit={onSubmit} noValidate>
+      <FieldGroup>
+        <FormError form={form} />
+        <TextField
+          form={form}
+          name="email"
+          label={t('fields.email')}
+          type="email"
+          autoComplete="email"
+        />
+        <TextField
+          form={form}
+          name="password"
+          label={t('fields.password')}
+          type="password"
+          autoComplete="current-password"
+        />
+        <SubmitButton
+          isPending={isPending}
+          label={t('login.submit')}
+          pendingLabel={t('login.submitting')}
+        />
+        <div className="text-center">
+          <Text size="sm" tone="muted">
+            {t('login.noAccount')}{' '}
+            <TextLink href={routes.register()}>{t('register.link')}</TextLink>
+          </Text>
+        </div>
+        <div className="text-center">
           <TextLink href={routes.forgotPassword()} size="sm" tone="muted">
             {t('forgot.link')}
           </TextLink>
-        </FieldGroup>
-      </form>
-    </AuthCard>
+        </div>
+      </FieldGroup>
+    </form>
   );
 }

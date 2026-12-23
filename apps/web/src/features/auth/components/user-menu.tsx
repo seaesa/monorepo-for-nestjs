@@ -12,9 +12,11 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
+import { PreferencesMenuItems } from '@/features/preferences/components/preferences-menu-items';
 
 const initials = (name = '') =>
   name
@@ -49,6 +51,8 @@ export function UserMenu() {
             <HugeiconsIcon icon={MoreHorizontalIcon} />
           </DropdownMenuTrigger>
           <DropdownMenuContent side="right" align="end" className="min-w-56">
+            <PreferencesMenuItems />
+            <DropdownMenuSeparator />
             <DropdownMenuItem onClick={() => logout.mutate()}>
               {t('logout', { ns: 'auth' })}
             </DropdownMenuItem>

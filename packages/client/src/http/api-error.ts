@@ -6,6 +6,9 @@ import { resources } from '@repo/i18n';
 /** Debug text only — UIs translate by `code` (`translateError`). */
 const fallback = resources.en.errors;
 
+const HTTP_TOO_MANY_REQUESTS = 429;
+const HTTP_SERVER_ERROR_MIN = 500;
+
 /** Every failed request rejects with this. Switch on `code`, never on `message`. */
 export class ApiError extends Error {
   readonly code: ErrorCode;
@@ -20,6 +23,15 @@ export class ApiError extends Error {
     this.status = body.statusCode;
     this.fieldErrors = body.fieldErrors ?? [];
     this.requestId = body.requestId;
+  }
+
+  /** The server could not be asked, or could not answer: the request itself may be fine. */
+  get isTransient(): boolean {
+    return (
+      this.status === 0 ||
+      this.status === HTTP_TOO_MANY_REQUESTS ||
+      this.status >= HTTP_SERVER_ERROR_MIN
+    );
   }
 
   is(code: ErrorCode): boolean {

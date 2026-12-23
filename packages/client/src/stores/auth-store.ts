@@ -2,8 +2,9 @@ import { create } from 'zustand';
 
 import type { User } from '@repo/contracts';
 
-/** `unknown` until the stored session has been checked at start-up. Gate redirects on it. */
-export type AuthStatus = 'unknown' | 'signedIn' | 'signedOut';
+/** `unknown` until the stored session has been checked at start-up; `unreachable` when the server
+ * could not be asked. Gate redirects on it. */
+export type AuthStatus = 'unknown' | 'unreachable' | 'signedIn' | 'signedOut';
 
 interface AuthState {
   status: AuthStatus;

@@ -13,6 +13,7 @@ import {
 } from '@repo/contracts';
 
 import { tokenStorage } from '../session/token-storage';
+import { useAuthStore } from '../stores/auth-store';
 
 import { ApiError, toApiError } from './api-error';
 
@@ -86,25 +87,36 @@ export function getHttp(): AxiosInstance {
   return getConfigured().http;
 }
 
-/** Single-flight refresh: concurrent 401s share one refresh request. */
+/** The server refused the session: forget it, so the app returns to the sign-in page. */
+async function expireSession(): Promise<false> {
+  await tokenStorage.clear();
+  useAuthStore.getState().signOut();
+  getConfigured().config.onSessionExpired?.();
+  return false;
+}
+
+/**
+ * Single-flight refresh: concurrent 401s share one refresh request. `false` when the session is
+ * over; rejects when the server could not be asked, which must not sign anyone out.
+ */
 function refreshSession(): Promise<boolean> {
   refreshing ??= (async () => {
     const {
-      config: { auth, onSessionExpired },
+      config: { auth },
       bare,
     } = getConfigured();
     const route = contract.auth.refresh;
     try {
       const refreshToken = tokenStorage.get()?.refreshToken;
-      if (auth.mode === 'bearer' && !refreshToken) throw new Error('no refresh token');
+      if (auth.mode === 'bearer' && !refreshToken) return await expireSession();
       const { data } = await bare.post(route.path, auth.mode === 'bearer' ? { refreshToken } : {});
       const { tokens } = route.response.parse(data);
       if (tokens) await tokenStorage.set(tokens);
       return true;
-    } catch {
-      await tokenStorage.clear();
-      onSessionExpired?.();
-      return false;
+    } catch (error) {
+      const apiError = toApiError(error);
+      if (apiError.isTransient) throw apiError;
+      return await expireSession();
     } finally {
       refreshing = null;
     }

@@ -9,7 +9,7 @@ interface TextFieldProps<T extends FieldValues> extends Omit<
 > {
   form: UseFormReturn<T, unknown, unknown>;
   name: Path<T>;
-  label: string;
+  label?: string;
 }
 
 /** Label + input + translated error, bound to a `useZodForm` form. */
@@ -22,7 +22,7 @@ export function TextField<T extends FieldValues>({
   const error = form.getFieldState(name, form.formState).error;
   return (
     <Field data-invalid={Boolean(error)}>
-      <FieldLabel htmlFor={name}>{label}</FieldLabel>
+      {label && <FieldLabel htmlFor={name}>{label}</FieldLabel>}
       <Input id={name} aria-invalid={Boolean(error)} {...input} {...form.register(name)} />
       <FieldError errors={[error]} />
     </Field>

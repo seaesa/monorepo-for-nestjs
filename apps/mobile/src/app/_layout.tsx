@@ -8,6 +8,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import '@/global.css';
+import { SessionBoundary } from '@/features/auth/components/session-boundary';
 import { useAppFonts } from '@/hooks/use-app-fonts';
 import { useAppReady } from '@/hooks/use-app-ready';
 import { initSentry } from '@/lib/sentry';
@@ -35,7 +36,9 @@ function RootLayout() {
       <SafeAreaProvider>
         <AppProviders>
           <StatusBar style="auto" />
-          <Stack screenOptions={{ headerShown: false }} />
+          <SessionBoundary>
+            <Stack screenOptions={{ headerShown: false }} />
+          </SessionBoundary>
           <PortalHost />
         </AppProviders>
       </SafeAreaProvider>
