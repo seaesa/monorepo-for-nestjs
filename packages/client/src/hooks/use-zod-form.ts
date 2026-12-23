@@ -17,8 +17,11 @@ import { translateValidationMessage } from '@repo/i18n';
 function translateErrors(errors: FieldErrors, t: TFunction): void {
   for (const value of Object.values(errors)) {
     if (!value || typeof value !== 'object') continue;
-    if (typeof value.message === 'string')
+    if (typeof value.message === 'string') {
       value.message = translateValidationMessage(t, value.message);
+      // A field's error also holds `ref`, its DOM element, whose links never end.
+      continue;
+    }
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- nested react-hook-form errors share the FieldErrors shape
     translateErrors(value as FieldErrors, t);
   }
